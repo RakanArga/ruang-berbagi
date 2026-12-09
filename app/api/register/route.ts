@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
-import { PrismaClient } from '@prisma/client';
+import { prisma } from '@/lib/prisma';
+import { Prisma } from '@prisma/client/scripts/default-index.js';
 
-const prisma = new PrismaClient();
 
 interface RegisterInput {
   email: string;
@@ -79,7 +79,7 @@ export const registerUser = async (req: NextRequest): Promise<NextResponse> => {
     const hashedPassword = await bcrypt.hash(password, 10);
 
     // 5. Simpan ke tabel Pengguna & Profil dalam satu transaksi
-    const result = await prisma.$transaction(async (tx) => {
+    const result = await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
       const penggunaBaru = await tx.pengguna.create({
         data: {
           email: email,

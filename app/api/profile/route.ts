@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { PrismaClient } from '@prisma/client';
+import { prisma } from '@/lib/prisma';
 import { verifyToken } from '@/lib/jwt';
+import { Prisma } from '@prisma/client/scripts/default-index.js';
 
-const prisma = new PrismaClient();
 
 // Helper untuk mengambil payload user dari Cookie atau Header Bearer
 async function getAuthenticatedUser(req: NextRequest) {
@@ -94,7 +94,7 @@ export async function PUT(req: NextRequest): Promise<NextResponse> {
     }
 
     // Jalankan pembaruan Profil & relasi Skill dalam satu transaksi
-    const updatedData = await prisma.$transaction(async (tx) => {
+    const updatedData = await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
       // 1. Update atau buat Profil jika belum ada (upsert)
       const profil = await tx.profil.upsert({
         where: { id_pengguna: userSession.id_pengguna },

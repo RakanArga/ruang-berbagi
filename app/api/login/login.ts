@@ -1,9 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
-import { PrismaClient } from '@prisma/client';
+import { prisma } from '@/lib/prisma';
 import { signToken } from '@/lib/jwt'; // Sesuaikan path import dengan struktur folder Anda
 
-const prisma = new PrismaClient();
 
 interface LoginInput {
   email: string;
