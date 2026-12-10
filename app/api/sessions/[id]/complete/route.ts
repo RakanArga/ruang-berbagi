@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { Prisma } from "@prisma/client/scripts/default-index.js";
 
 type RouteContext = {
   params: Promise<{ id: string }>;
@@ -80,7 +81,7 @@ export async function POST(request: NextRequest, context: RouteContext) {
     const body = await request.json().catch(() => ({}));
     const { total_tagihan, keterangan_tukar } = body;
 
-    const hasil = await prisma.$transaction(async (tx) => {
+    const hasil = await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
       const sesi = await tx.sesi.findUnique({
         where: { id_sesi: idSesi },
         include: {
