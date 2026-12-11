@@ -77,40 +77,42 @@ function PencarianContent(): JSX.Element {
   };
 
   return (
-    <main className="bg-[#b9ffcc] min-h-screen w-full flex flex-col font-sans">
-      {/* Top Black Bar */}
-      <div className="w-full h-[49px] bg-black shrink-0" />
-
-      {/* Top Green Header & Search Bar */}
+    <main className="bg-[#f4f9f9] min-h-screen w-full flex flex-col font-sans overflow-x-hidden">
+      {/* Top Teal Header & Search Bar */}
       <header
-        className="w-full bg-[#01934d] px-5 py-3.5 shrink-0"
+        className="w-full bg-[#1d5a5f] px-3.5 sm:px-5 py-3.5 shrink-0"
         aria-label="Header Pencarian"
       >
-        <div className="max-w-3xl mx-auto flex items-center gap-4">
+        <div className="max-w-3xl mx-auto flex items-center gap-2.5 sm:gap-4">
           {/* Logo Ruang Berbagi (kembali ke Dashboard) */}
           <Link
             href="/dashboard"
             aria-label="Kembali ke Dashboard"
-            className="w-11 h-11 flex items-center justify-center shrink-0"
+            className="h-9 sm:h-12 flex items-center justify-center shrink-0 active:scale-95 transition touch-manipulation"
           >
             <img
               src="/Icon.svg"
               alt="Logo Ruang Berbagi"
-              className="w-full h-full object-contain"
+              className="h-full w-auto object-contain pointer-events-none"
             />
           </Link>
 
           {/* Search Input Form */}
           <form
             onSubmit={handleSearchSubmit}
-            className="flex-1 flex items-center gap-2.5 bg-[#6bc992] border-2 border-[#b9ffcc] rounded-full px-4 py-2"
+            className="flex-1 min-w-0 flex items-center gap-2 bg-[#4e8085] border-2 border-[#daf6f7] rounded-full px-3.5 sm:px-4 py-1.5 sm:py-2"
           >
             <button
               type="submit"
               aria-label="Cari skill"
-              className="shrink-0 cursor-pointer"
+              className="p-1 min-w-[30px] min-h-[30px] flex items-center justify-center shrink-0 cursor-pointer active:scale-95 transition touch-manipulation"
             >
-              <img src="/search.svg" alt="" aria-hidden="true" className="w-5 h-5" />
+              <img
+                src="/search.svg"
+                alt=""
+                aria-hidden="true"
+                className="w-5 h-5 pointer-events-none"
+              />
             </button>
             <input
               type="text"
@@ -118,28 +120,28 @@ function PencarianContent(): JSX.Element {
               onChange={(e) => setSearchInput(e.target.value)}
               placeholder="Telusuri Skill..."
               aria-label="Telusuri Skill"
-              className="w-full bg-transparent text-sm text-[#01934d] placeholder:italic placeholder:text-[#2a945b] focus:outline-none"
+              className="w-full min-w-0 bg-transparent text-xs sm:text-sm text-[#daf6f7] placeholder:italic placeholder:text-[#daf6f7]/80 focus:outline-none"
             />
           </form>
         </div>
       </header>
 
       {/* Sub-Header Bar: Counter Hasil (Kiri) & Dropdown Kategori (Kanan) */}
-      <div className="w-full bg-[#2ba866] px-5 py-2.5 shrink-0">
-        <div className="max-w-3xl mx-auto flex items-center justify-between gap-3">
+      <div className="w-full bg-[#84a9ab] px-4 sm:px-5 py-2.5 shrink-0 relative z-20">
+        <div className="max-w-3xl mx-auto flex items-center justify-between gap-2">
           {/* Counter Jumlah Kelas */}
-          <p className="text-[#b9ffcc] text-xs sm:text-sm font-normal">
+          <p className="text-[#1d5a5f] text-xs sm:text-sm font-normal truncate">
             Menampilkan :{" "}
             <span className="font-bold">{filteredCourses.length} Hasil</span>
           </p>
 
           {/* Dropdown Filter Kategori */}
-          <div className="relative">
+          <div className="relative shrink-0">
             <button
               type="button"
               onClick={() => setIsCategoryOpen((prev) => !prev)}
               aria-expanded={isCategoryOpen}
-              className="bg-[#b9ffcc] border-2 border-[#8ce4ad] rounded-full px-4 py-1 font-bold text-[#01934d] text-xs sm:text-sm flex items-center gap-1.5 hover:bg-white transition cursor-pointer"
+              className="min-h-[36px] bg-[#1d5a5f] border-2 border-[#1d5a5f] rounded-full px-3.5 sm:px-4 py-1 font-bold text-[#eafaf8] text-xs sm:text-sm flex items-center gap-1.5 whitespace-nowrap active:scale-95 md:hover:bg-[#154549] transition cursor-pointer touch-manipulation"
             >
               <span>{isCategoryOpen ? "v" : ">"}</span>
               <span>
@@ -150,7 +152,7 @@ function PencarianContent(): JSX.Element {
             {isCategoryOpen && (
               <ul
                 role="listbox"
-                className="absolute right-0 mt-1.5 w-48 bg-[#f6f4f1] border-2 border-[#01934d] rounded-2xl shadow-lg py-1.5 z-30 overflow-hidden"
+                className="absolute right-0 mt-1.5 w-48 bg-[#f4f9f9] border-2 border-[#1d5a5f] rounded-2xl shadow-lg py-1.5 z-30 overflow-hidden"
               >
                 {CATEGORIES.map((category) => (
                   <li key={category}>
@@ -160,10 +162,10 @@ function PencarianContent(): JSX.Element {
                         setSelectedCategory(category);
                         setIsCategoryOpen(false);
                       }}
-                      className={`w-full text-left px-4 py-2 text-xs sm:text-sm transition cursor-pointer ${
+                      className={`w-full text-left px-4 py-2.5 text-xs sm:text-sm transition cursor-pointer touch-manipulation ${
                         selectedCategory === category
-                          ? "bg-[#01934d] text-[#b9ffcc] font-bold"
-                          : "text-[#01934d] hover:bg-[#b9ffcc]/60"
+                          ? "bg-[#1d5a5f] text-[#eafaf8] font-bold"
+                          : "text-[#1d5a5f] active:bg-[#daf6f7] md:hover:bg-[#daf6f7]"
                       }`}
                     >
                       {category}
@@ -177,16 +179,16 @@ function PencarianContent(): JSX.Element {
       </div>
 
       {/* Main Content: Judul Pencarian & Daftar Kartu Kelas */}
-      <section className="flex-1 w-full max-w-3xl mx-auto px-5 py-6 flex flex-col gap-5">
+      <section className="flex-1 w-full max-w-3xl mx-auto px-4 sm:px-5 py-6 flex flex-col gap-5">
         {/* Heading Hasil Pencarian */}
         <div className="w-fit max-w-full">
-          <h1 className="font-bold text-[#01934d] text-base sm:text-lg leading-snug">
+          <h1 className="font-bold text-[#1d5a5f] text-base sm:text-lg leading-snug break-words">
             Hasil Pencarian Untuk{" "}
             <span className="italic font-normal text-[#0088cc]">
               “{initialQuery || "Semua Skill"}”
             </span>
           </h1>
-          <hr className="border-0 h-[3px] bg-[#5bc489] rounded-full mt-1.5 w-[85%]" />
+          <hr className="border-0 h-[3px] bg-[#1d5a5f] rounded-full mt-1.5 w-[85%]" />
         </div>
 
         {/* Grid Hasil Pencarian */}
@@ -195,12 +197,12 @@ function PencarianContent(): JSX.Element {
             {filteredCourses.map((course) => (
               <article
                 key={course.skillId}
-                className="bg-[#01934d] border-2 border-[#30ae6f] rounded-[20px] p-4 flex flex-col gap-3.5 shadow-sm"
+                className="bg-[#daf6f7] border-2 border-[#1d5a5f] rounded-[20px] p-3.5 sm:p-4 flex flex-col gap-3.5 shadow-sm"
               >
                 {/* Baris Atas: Thumbnail Persegi + Detail Kelas */}
-                <div className="flex items-start gap-4">
+                <div className="flex items-start gap-3 sm:gap-4">
                   {/* Kotak Sampul Kelas (Thumbnail) */}
-                  <div className="w-[104px] h-[104px] bg-white border-2 border-[#8ce4ad] overflow-hidden flex items-center justify-center shrink-0">
+                  <div className="w-[92px] h-[92px] sm:w-[104px] sm:h-[104px] bg-white border-2 border-[#1d5a5f] overflow-hidden flex items-center justify-center shrink-0">
                     {course.thumbnail && (
                       <img
                         src={course.thumbnail}
@@ -211,17 +213,17 @@ function PencarianContent(): JSX.Element {
                   </div>
 
                   {/* Info Kategori, Judul, Skill ID, Rating */}
-                  <div className="flex flex-col gap-1 text-[#b9ffcc]">
+                  <div className="flex flex-col gap-1 text-[#1d5a5f] min-w-0 flex-1">
                     <span className="font-bold text-xs">
                       [ Kategori : {course.category} ]
                     </span>
-                    <h2 className="text-sm font-normal leading-snug">
+                    <h2 className="text-sm font-normal leading-snug break-words">
                       {course.title}
                     </h2>
-                    <span className="text-xs text-[#b9ffcc]/90">
+                    <span className="text-xs text-[#1d5a5f]/90 truncate">
                       Skill ID : {course.skillId}
                     </span>
-                    <span className="text-xs text-[#b9ffcc]/90">
+                    <span className="text-xs text-[#1d5a5f]/90">
                       Rating : {course.rating}
                     </span>
                   </div>
@@ -229,8 +231,8 @@ function PencarianContent(): JSX.Element {
 
                 {/* Baris Bawah: Avatar + Nama Pembuat Kelas & Tombol Mulai Pelajari */}
                 <div className="flex items-center justify-between gap-2 pt-1">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-10 h-10 rounded-full bg-white border-2 border-[#8ce4ad] overflow-hidden flex items-center justify-center shrink-0">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white border-2 border-[#1d5a5f] overflow-hidden flex items-center justify-center shrink-0">
                       {course.authorImage && (
                         <img
                           src={course.authorImage}
@@ -239,14 +241,14 @@ function PencarianContent(): JSX.Element {
                         />
                       )}
                     </div>
-                    <span className="text-[#b9ffcc] text-xs sm:text-sm truncate">
+                    <span className="text-[#1d5a5f] text-xs sm:text-sm truncate">
                       {course.author}
                     </span>
                   </div>
 
                   <Link
                     href={`/kelas/${course.skillId}`}
-                    className="bg-[#b9ffcc] border-2 border-[#8ce4ad] rounded-full px-4 py-1.5 font-bold text-[#01934d] text-xs hover:bg-white transition shrink-0"
+                    className="min-h-[36px] inline-flex items-center justify-center bg-[#1d5a5f] border-2 border-[#1d5a5f] rounded-full px-3.5 sm:px-4 py-1.5 font-bold text-[#eafaf8] text-xs whitespace-nowrap active:scale-95 md:hover:bg-[#154549] transition shrink-0 touch-manipulation"
                   >
                     Mulai Pelajari
                   </Link>
@@ -255,7 +257,7 @@ function PencarianContent(): JSX.Element {
             ))}
           </div>
         ) : (
-          <div className="bg-[#f6f4f1] border-2 border-[#01934d] rounded-2xl p-6 text-center text-[#01934d] text-sm">
+          <div className="bg-[#daf6f7] border-2 border-[#1d5a5f] rounded-2xl p-6 text-center text-[#1d5a5f] text-sm">
             Tidak ditemukan kelas yang sesuai dengan pencarian tersebut.
           </div>
         )}
@@ -268,7 +270,7 @@ export const Pencarian = (): JSX.Element => {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-[#b9ffcc] flex items-center justify-center text-[#01934d] font-bold">
+        <div className="min-h-screen bg-[#f4f9f9] flex items-center justify-center text-[#1d5a5f] font-bold">
           Memuat hasil pencarian...
         </div>
       }

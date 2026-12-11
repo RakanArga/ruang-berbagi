@@ -104,33 +104,31 @@ export const Dashboard = (): JSX.Element => {
   };
 
   return (
-    <main className="bg-[#b9ffcc] min-h-screen w-full flex flex-col justify-between font-sans">
-      {/* Top Black Bar */}
-      <div className="w-full h-[49px] bg-black shrink-0" />
+    <main className="bg-[#f4f9f9] min-h-screen w-full flex flex-col justify-between font-sans">
 
-      {/* Top Green Header & Search Bar */}
+      {/* Top Teal Header & Search Bar */}
       <header
-        className="w-full bg-[#01934d] px-5 py-3.5 shrink-0"
+        className="w-full bg-[#1d5a5f] px-5 py-3.5 shrink-0"
         aria-label="Header Dashboard"
       >
         <div className="max-w-3xl mx-auto flex items-center gap-4">
           <Link
             href="/dashboard"
             aria-label="Beranda Ruang Berbagi"
-            className="w-11 h-11 flex items-center justify-center shrink-0"
+            className="w-32 h- flex items-center justify-center shrink-0 relative"
           >
             <img
               src="/Icon.svg"
               alt="Logo Ruang Berbagi"
-              className="w-full h-full object-contain"
+              className="w-full h-full object-contain position:relative"
             />
           </Link>
 
           <form
             onSubmit={handleSearch}
-            className="flex-1 flex items-center gap-2.5 bg-[#6bc992] border-2 border-[#b9ffcc] rounded-full px-4 py-2"
+            className="flex-1 flex items-center gap-2.5 bg-[#4e8085] border-2 border-[#daf6f7] rounded-full px-4 py-2"
           >
-            <button type="submit" className="shrink-0 cursor-pointer">
+            <button type="submit" className="shrink-0 cursor-pointer position:relative">
               <img src="/search.svg" alt="Cari" className="w-5 h-5" />
             </button>
             <input
@@ -139,7 +137,7 @@ export const Dashboard = (): JSX.Element => {
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Telusuri Skill..."
               aria-label="Telusuri Skill"
-              className="w-full bg-transparent text-sm text-[#01934d] placeholder:italic placeholder:text-[#2a945b] focus:outline-none"
+              className="w-full bg-transparent text-sm text-[#daf6f7] placeholder:italic placeholder:text-[#daf6f7]/80 focus:outline-none"
             />
           </form>
         </div>
@@ -149,15 +147,15 @@ export const Dashboard = (): JSX.Element => {
       <section className="flex-1 w-full max-w-3xl mx-auto px-4 sm:px-6 pt-5 pb-32 flex flex-col gap-5">
         {/* Judul Sambutan */}
         <div className="w-full max-w-[320px] sm:max-w-full">
-          <h1 className="font-bold text-[#30ae6f] text-base sm:text-lg leading-snug">
+          <h1 className="font-bold text-[#142d2e] text-base sm:text-lg leading-snug">
             Ingin Belajar Skill Apa Hari ini?
           </h1>
-          <hr className="border-0 h-[3px] bg-[#5bc489] rounded-full mt-2" />
+          <hr className="border-0 h-[3px] bg-[#1d5a5f] rounded-full mt-2" />
         </div>
 
         {/* Section 1: Lanjutkan Belajar */}
         <div className="flex flex-col gap-2.5">
-          <h2 className="text-[#30ae6f] text-base font-normal">
+          <h2 className="text-[#142d2e] text-base font-normal">
             Lanjutkan Belajar
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
@@ -167,11 +165,11 @@ export const Dashboard = (): JSX.Element => {
           </div>
         </div>
 
-        <hr className="border-0 h-[3px] bg-[#5bc489] rounded-full w-full max-w-[320px] sm:max-w-full" />
+        <hr className="border-0 h-[3px] bg-[#1d5a5f] rounded-full w-full max-w-[320px] sm:max-w-full" />
 
         {/* Section 2: Kelas Anda */}
         <div className="flex flex-col gap-2.5">
-          <h2 className="text-[#30ae6f] text-base font-normal">Kelas Anda</h2>
+          <h2 className="text-[#142d2e] text-base font-normal">Kelas Anda</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
             {yourClasses.map((course) => (
               <CourseCard key={course.skillId} course={course} />
@@ -179,11 +177,11 @@ export const Dashboard = (): JSX.Element => {
           </div>
         </div>
 
-        <hr className="border-0 h-[3px] bg-[#5bc489] rounded-full w-full max-w-[320px] sm:max-w-full" />
+        <hr className="border-0 h-[3px] bg-[#1d5a5f] rounded-full w-full max-w-[320px] sm:max-w-full" />
 
         {/* Section 3: Rekomendasi Skill Untukmu */}
         <div className="flex flex-col gap-2.5">
-          <h2 className="text-[#30ae6f] text-base font-normal">
+          <h2 className="text-[#142d2e] text-base font-normal">
             Rekomendasi Skill Untukmu
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
@@ -193,11 +191,11 @@ export const Dashboard = (): JSX.Element => {
           </div>
         </div>
 
-        <hr className="border-0 h-[3px] bg-[#5bc489] rounded-full w-full max-w-[320px] sm:max-w-full" />
+        <hr className="border-0 h-[3px] bg-[#1d5a5f] rounded-full w-full max-w-[320px] sm:max-w-full" />
 
         {/* Section 4: Rating Kelas Sebelumnya */}
         <div className="flex flex-col gap-2.5">
-          <h2 className="text-[#30ae6f] text-base font-normal">
+          <h2 className="text-[#142d2e] text-base font-normal">
             Rating Kelas Sebelumnya
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
@@ -212,36 +210,55 @@ export const Dashboard = (): JSX.Element => {
         </div>
       </section>
 
-      {/* Bottom Navigation Bar */}
+      {/* Bottom Navigation Bar (5 Menu sesuai gambar) */}
       <nav
-        className="fixed bottom-0 left-0 right-0 w-full bg-[#01934d] px-6 py-3 z-30 shadow-[0_-2px_10px_rgba(0,0,0,0.08)]"
+        className="fixed bottom-0 left-0 right-0 w-full bg-[#1d5a5f] px-3 sm:px-6 py-3 z-30 shadow-[0_-2px_10px_rgba(0,0,0,0.08)]"
         aria-label="Navigasi bawah"
       >
-        <div className="max-w-md mx-auto flex items-end justify-between">
-          {/* Item Kiri: Profil */}
+        <div className="max-w-md mx-auto grid grid-cols-5 gap-1 items-end">
+          {/* 1. Profile */}
           <Link
             href="/profil"
-            className="flex flex-col items-center gap-1.5 group w-20"
+            className="flex flex-col items-center gap-1.5 group position:relative"
           >
-            <div className="w-11 h-11 rounded-full bg-[#01934d] border-[2.5px] border-[#b9ffcc] flex items-center justify-center group-hover:scale-105 transition">
+            <div className="w-11 h-11 rounded-xl bg-[#daf6f7] flex items-center justify-center group-hover:scale-105 transition">
               <img
-                src="/user.svg"
+                src="/profil.svg"
                 alt=""
                 aria-hidden="true"
                 className="w-6 h-6 object-contain"
               />
             </div>
-            <span className="font-bold text-[#b9ffcc] text-xs text-center">
-              Profil
+            <span className="font-normal text-[#daf6f7] text-[11px] sm:text-xs text-center">
+              Profile
             </span>
           </Link>
 
-          {/* Item Tengah: Buat Kelas */}
+          {/* 2. Notifikasi */}
+          <Link
+            href="/notifikasi"
+            className="flex flex-col items-center gap-1.5 group position:relative"
+          >
+            <div className="w-11 h-11 rounded-xl bg-[#daf6f7] flex items-center justify-center group-hover:scale-105 transition">
+              {/* Sesuaikan src dengan aset ikon lonceng notifikasi Anda */}
+              <img
+                src="/Bell.svg"
+                alt=""
+                aria-hidden="true"
+                className="w-6 h-6 object-contain"
+              />
+            </div>
+            <span className="font-normal text-[#daf6f7] text-[11px] sm:text-xs text-center">
+              Notifikasi
+            </span>
+          </Link>
+
+          {/* 3. Buat Kelas */}
           <Link
             href="/buatkelas"
-            className="flex flex-col items-center gap-1.5 group w-20"
+            className="flex flex-col items-center gap-1.5 group position:relative"
           >
-            <div className="w-11 h-11 rounded-full bg-[#01934d] border-[2.5px] border-[#b9ffcc] flex items-center justify-center group-hover:scale-105 transition">
+            <div className="w-11 h-11 rounded-xl bg-[#daf6f7] flex items-center justify-center group-hover:scale-105 transition">
               <img
                 src="/plus.svg"
                 alt=""
@@ -249,25 +266,44 @@ export const Dashboard = (): JSX.Element => {
                 className="w-6 h-6 object-contain"
               />
             </div>
-            <span className="font-bold text-[#b9ffcc] text-xs text-center">
+            <span className="font-normal text-[#daf6f7] text-[11px] sm:text-xs text-center">
               Buat Kelas
             </span>
           </Link>
 
-          {/* Item Kanan: Log Out */}
+          {/* 4. Inbox */}
+          <Link
+            href="/inbox"
+            className="flex flex-col items-center gap-1.5 group position:relative"
+          >
+            <div className="w-11 h-11 rounded-xl bg-[#daf6f7] flex items-center justify-center group-hover:scale-105 transition">
+              {/* Sesuaikan src dengan aset ikon inbox Anda */}
+              <img
+                src="/inbox.svg"
+                alt=""
+                aria-hidden="true"
+                className="w-6 h-6 object-contain"
+              />
+            </div>
+            <span className="font-normal text-[#daf6f7] text-[11px] sm:text-xs text-center">
+              Inbox
+            </span>
+          </Link>
+
+          {/* 5. Log Out */}
           <Link
             href="/login"
-            className="flex flex-col items-center gap-1.5 group w-20"
+            className="flex flex-col items-center gap-1.5 group position:relative"
           >
-            <div className="w-11 h-11 flex items-center justify-center group-hover:scale-105 transition">
+            <div className="w-11 h-11 rounded-xl bg-[#daf6f7] flex items-center justify-center group-hover:scale-105 transition">
               <img
                 src="/logout.svg"
                 alt=""
                 aria-hidden="true"
-                className="w-8 h-8 object-contain"
+                className="w-6 h-6 object-contain"
               />
             </div>
-            <span className="font-bold text-[#b9ffcc] text-xs text-center">
+            <span className="font-normal text-[#daf6f7] text-[11px] sm:text-xs text-center">
               Log Out
             </span>
           </Link>
@@ -284,19 +320,19 @@ export const Dashboard = (): JSX.Element => {
           onClick={handleCloseRatingModal}
         >
           <div
-            className="w-full max-w-[340px] bg-[#b9ffcc] border-[3px] border-[#01934d] rounded-[24px] p-5 shadow-xl flex flex-col gap-4"
+            className="w-full max-w-[340px] bg-[#daf6f7] border-[3px] border-[#1d5a5f] rounded-[24px] p-5 shadow-xl flex flex-col gap-4"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Header Pop-up */}
-            <div className="flex items-start justify-between gap-2 border-b-2 border-[#5bc489] pb-3">
+            <div className="flex items-start justify-between gap-2 border-b-2 border-[#1d5a5f]/30 pb-3">
               <div>
                 <h3
                   id="rating-modal-title"
-                  className="font-bold text-[#01934d] text-base"
+                  className="font-bold text-[#1d5a5f] text-base"
                 >
                   Rating Kelas
                 </h3>
-                <p className="text-[#30ae6f] text-xs font-medium mt-0.5">
+                <p className="text-[#142d2e]/80 text-xs font-medium mt-0.5">
                   {ratingCourse.title} ({ratingCourse.skillId})
                 </p>
               </div>
@@ -305,7 +341,7 @@ export const Dashboard = (): JSX.Element => {
                 type="button"
                 onClick={handleCloseRatingModal}
                 aria-label="Tutup pop-up rating"
-                className="w-7 h-7 rounded-full bg-[#01934d] text-[#b9ffcc] font-bold text-sm flex items-center justify-center hover:opacity-85 cursor-pointer shrink-0"
+                className="w-7 h-7 rounded-full bg-[#1d5a5f] text-[#daf6f7] font-bold text-sm flex items-center justify-center hover:opacity-85 cursor-pointer shrink-0 position:relative"
               >
                 ✕
               </button>
@@ -313,8 +349,8 @@ export const Dashboard = (): JSX.Element => {
 
             <form onSubmit={handleSubmitRating} className="flex flex-col gap-4">
               {/* Pemilihan Bintang 1 - 5 */}
-              <div className="flex flex-col items-center gap-2 bg-[#f6f4f1] border-2 border-[#01934d] rounded-2xl py-3 px-4">
-                <span className="font-bold text-[#01934d] text-xs">
+              <div className="flex flex-col items-center gap-2 bg-[#f4f9f9] border-2 border-[#1d5a5f] rounded-2xl py-3 px-4">
+                <span className="font-bold text-[#1d5a5f] text-xs">
                   Pilih Rating (1 - 5 Bintang)
                 </span>
                 <div
@@ -333,7 +369,7 @@ export const Dashboard = (): JSX.Element => {
                           setRatingError(null);
                         }}
                         aria-label={`${starNumber} bintang`}
-                        className="p-0.5 hover:scale-110 transition cursor-pointer"
+                        className="p-0.5 hover:scale-110 transition cursor-pointer position:relative"
                       >
                         <img
                           src={isFilled ? "/Star1.svg" : "/Star2.svg"}
@@ -344,7 +380,7 @@ export const Dashboard = (): JSX.Element => {
                     );
                   })}
                 </div>
-                <span className="text-xs font-bold text-[#30ae6f]">
+                <span className="text-xs font-bold text-[#1d5a5f]">
                   {selectedStars > 0
                     ? `${selectedStars}/5 Bintang`
                     : "Belum dipilih"}
@@ -364,7 +400,7 @@ export const Dashboard = (): JSX.Element => {
               <div className="flex flex-col gap-1.5">
                 <label
                   htmlFor="rating-comment"
-                  className="font-bold text-[#01934d] text-sm"
+                  className="font-bold text-[#1d5a5f] text-sm"
                 >
                   Comment
                 </label>
@@ -374,14 +410,14 @@ export const Dashboard = (): JSX.Element => {
                   value={comment}
                   onChange={(e) => setComment(e.target.value)}
                   placeholder="Tulis ulasan atau pengalaman belajarmu..."
-                  className="w-full bg-[#f6f4f1] border-2 border-[#01934d] rounded-[16px] px-3.5 py-2.5 text-xs text-black placeholder:italic placeholder:text-black/60 focus:outline-none focus:ring-2 focus:ring-[#30ae6f] resize-none"
+                  className="w-full bg-[#f4f9f9] border-2 border-[#1d5a5f] rounded-[16px] px-3.5 py-2.5 text-xs text-black placeholder:italic placeholder:text-black/60 focus:outline-none focus:ring-2 focus:ring-[#4e8085] resize-none"
                 />
               </div>
 
               {/* Tombol Kirim */}
               <button
                 type="submit"
-                className="w-full bg-[#01934d] border-2 border-[#30ae6f] rounded-full py-2.5 font-bold text-[#b9ffcc] text-sm hover:opacity-90 transition cursor-pointer"
+                className="w-full bg-[#1d5a5f] border-2 border-[#1d5a5f] rounded-full py-2.5 font-bold text-[#daf6f7] text-sm hover:opacity-90 transition cursor-pointer position:relative"
               >
                 Kirim
               </button>
@@ -404,20 +440,20 @@ const CourseCard = ({
   onOpenRating,
 }: CourseCardProps): JSX.Element => {
   return (
-    <article className="bg-[#01934d] border-2 border-[#30ae6f] rounded-[18px] p-4 flex flex-col justify-between relative shadow-sm hover:border-[#b9ffcc] transition">
+    <article className="bg-[#daf6f7] border-2 border-[#1d5a5f] rounded-[18px] p-4 flex flex-col justify-between relative shadow-sm hover:border-[#4e8085] transition">
       <div className="flex items-start justify-between gap-2">
         {/* Bagian teks kartu dapat diklik langsung menuju halaman detail skill */}
         <Link
           href={`/kelas/${course.skillId}`}
-          className="flex flex-col gap-1 flex-1"
+          className="flex flex-col gap-1 flex-1 position:relative"
         >
-          <span className="font-bold text-[#b9ffcc] text-xs">
+          <span className="font-bold text-[#1d5a5f] text-xs">
             [ Kategori : {course.category} ]
           </span>
-          <h3 className="text-[#b9ffcc] text-sm font-normal leading-snug hover:underline">
+          <h3 className="text-[#1d5a5f] text-sm font-normal leading-snug hover:underline">
             {course.title}
           </h3>
-          <span className="text-[#b9ffcc]/90 text-xs">
+          <span className="text-[#1d5a5f]/90 text-xs">
             Skill ID : {course.skillId}
           </span>
         </Link>
@@ -427,7 +463,7 @@ const CourseCard = ({
           <Link
             href={`/editkelas/${course.skillId}`}
             aria-label={`Edit ${course.title}`}
-            className="shrink-0 hover:opacity-80"
+            className="shrink-0 hover:opacity-80 position:relative"
           >
             <img src="/settings.svg" alt="Pengaturan" className="w-7 h-7" />
           </Link>
@@ -440,14 +476,14 @@ const CourseCard = ({
           <button
             type="button"
             onClick={() => onOpenRating?.(course)}
-            className="bg-[#b9ffcc] border-2 border-[#8ce4ad] rounded-full px-6 py-1.5 font-bold text-[#01934d] text-xs hover:bg-white transition cursor-pointer"
+            className="bg-[#1d5a5f] border-2 border-[#1d5a5f] rounded-full px-6 py-1.5 font-bold text-[#daf6f7] text-xs hover:bg-[#154549] transition cursor-pointer position:relative"
           >
             {course.actionLabel}
           </button>
         ) : (
           <Link
             href={`/kelas/${course.skillId}`}
-            className="bg-[#b9ffcc] border-2 border-[#8ce4ad] rounded-full px-6 py-1.5 font-bold text-[#01934d] text-xs hover:bg-white transition"
+            className="bg-[#1d5a5f] border-2 border-[#1d5a5f] rounded-full px-6 py-1.5 font-bold text-[#daf6f7] text-xs hover:bg-[#154549] transition position:relative"
           >
             {course.actionLabel}
           </Link>
