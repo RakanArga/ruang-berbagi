@@ -1,5 +1,5 @@
 "use client";
-import { JSX, useState } from "react";
+import { JSX, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 
@@ -119,19 +119,48 @@ export default function DetailSkillPage(): JSX.Element {
 
   const [isEnrolled, setIsEnrolled] = useState(false);
   const [isReviewsModalOpen, setIsReviewsModalOpen] = useState(false);
+  const [fetchedSkill, setFetchedSkill] = useState<SkillDetail | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [fetchError, setFetchError] = useState<string | null>(null);
 
-  const skill: SkillDetail = SKILLS_DATABASE[rawSkillId] || {
-    skillId: rawSkillId,
-    category: "Desain",
-    title: "Dasar-Dasar UI/UX Design",
-    author: "Restu Pratama",
-    averageRating: "4/5",
-    description:
-      "Materi pembelajaran terstruktur yang dibimbing langsung oleh mentor berpengalaman di bidangnya.",
-    terms: ["Memiliki Akun Figma", "Memiliki Perangkat yang Stabil"],
-    paymentMethod: "100K bisa nego",
-    reviews: [],
-  };
+  useEffect(() => {
+    if (!rawSkillId) return;
+
+    const loadSkill = async () => {
+      setIsLoading(true);
+      setFetchError(null);
+      try {
+        const response = await fetch(`/api/skills/${rawSkillId}`);
+        const result = await response.json();
+        if (response.ok && result.success && result.data) {
+          setFetchedSkill(result.data);
+        } else if (!SKILLS_DATABASE[rawSkillId]) {
+          setFetchError(result.message || "Kelas tidak ditemukan.");
+        }
+      } catch {
+        if (!SKILLS_DATABASE[rawSkillId]) {
+          setFetchError("Gagal memuat detail kelas dari server.");
+        }
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    loadSkill();
+  }, [rawSkillId]);
+
+  const skill: SkillDetail = fetchedSkill ||
+    SKILLS_DATABASE[rawSkillId] || {
+      skillId: rawSkillId,
+      category: "Desain",
+      title: isLoading ? "Memuat kelas..." : "Kelas Tidak Ditemukan",
+      author: "-",
+      averageRating: "-",
+      description: fetchError || "",
+      terms: [],
+      paymentMethod: "-",
+      reviews: [],
+    };
 
   const handleBack = () => {
     if (typeof window !== "undefined" && window.history.length > 1) {

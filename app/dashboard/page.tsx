@@ -7,6 +7,7 @@ interface SkillCourse {
   category: string;
   title: string;
   skillId: string;
+  sessionId?: number;
   actionLabel: string;
   hasSettings?: boolean;
   isRatingCard?: boolean;
@@ -59,6 +60,7 @@ export const Dashboard = (): JSX.Element => {
   const [selectedStars, setSelectedStars] = useState<number>(0);
   const [comment, setComment] = useState<string>("");
   const [ratingError, setRatingError] = useState<string | null>(null);
+  const [isSubmittingRating, setIsSubmittingRating] = useState(false);
 
   const handleOpenRatingModal = (course: SkillCourse) => {
     setRatingCourse(course);
@@ -74,7 +76,7 @@ export const Dashboard = (): JSX.Element => {
     setRatingError(null);
   };
 
-  const handleSubmitRating = (e: FormEvent<HTMLFormElement>) => {
+  const handleSubmitRating = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
     if (selectedStars === 0) {
@@ -82,14 +84,42 @@ export const Dashboard = (): JSX.Element => {
       return;
     }
 
-    console.log("Rating dikirim:", {
-      skillId: ratingCourse?.skillId,
-      title: ratingCourse?.title,
-      rating: selectedStars,
-      comment: comment.trim(),
-    });
+    const sessionId = ratingCourse?.sessionId ?? Number(ratingCourse?.skillId);
+    if (!sessionId || Number.isNaN(sessionId)) {
+      setRatingError("ID sesi tidak valid untuk pengiriman ulasan.");
+      return;
+    }
 
-    handleCloseRatingModal();
+    setRatingError(null);
+    setIsSubmittingRating(true);
+    try {
+      const response = await fetch("/api/reviews", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id_sesi: sessionId,
+          rating: selectedStars,
+          komentar: comment.trim(),
+        }),
+      });
+
+      if (response.status === 401) {
+        router.push("/login");
+        return;
+      }
+
+      const result = await response.json();
+      if (!response.ok || !result.success) {
+        setRatingError(result.message || "Gagal mengirim ulasan.");
+        return;
+      }
+
+      handleCloseRatingModal();
+    } catch {
+      setRatingError("Gagal terhubung ke server saat mengirim ulasan.");
+    } finally {
+      setIsSubmittingRating(false);
+    }
   };
 
   const handleSearch = (e: FormEvent<HTMLFormElement>) => {
@@ -417,9 +447,10 @@ export const Dashboard = (): JSX.Element => {
               {/* Tombol Kirim */}
               <button
                 type="submit"
-                className="w-full bg-[#1d5a5f] border-2 border-[#1d5a5f] rounded-full py-2.5 font-bold text-[#daf6f7] text-sm hover:opacity-90 transition cursor-pointer position:relative"
+                disabled={isSubmittingRating}
+                className="w-full bg-[#1d5a5f] border-2 border-[#1d5a5f] rounded-full py-2.5 font-bold text-[#daf6f7] text-sm hover:opacity-90 transition cursor-pointer position:relative disabled:opacity-60"
               >
-                Kirim
+                {isSubmittingRating ? "Mengirim..." : "Kirim"}
               </button>
             </form>
           </div>

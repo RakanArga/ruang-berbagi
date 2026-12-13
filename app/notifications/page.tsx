@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 
 interface NotificationItem {
   id: number;
@@ -10,43 +11,63 @@ interface NotificationItem {
   isRead: boolean;
 }
 
-const initialNotifications: NotificationItem[] = [
-  {
-    id: 1,
-    title: "Pengingat jadwal Mentoring",
-    message:
-      "Sesi UI/UX Design dengan kak Akbar dimulai dalam 30 Menit! Siapkan catatanmu!",
-    time: "Hari ini, 14.20",
-    isRead: false,
-  },
-  {
-    id: 2,
-    title: "Pesan Disetujui",
-    message: "Permintaan belajar React.js disetujui.",
-    time: "Kemarin, 12.20",
-    isRead: false,
-  },
-  {
-    id: 3,
-    title: "Sesi Berakhir",
-    message: "Sesi Mentoring berakhir. Berikan ulasan di profil Mentor.",
-    time: "2 hari yang lalu",
-    isRead: true,
-  },
-];
-
 export default function NotificationPage() {
-  const [notifications, setNotifications] =
-    useState<NotificationItem[]>(initialNotifications);
+  const router = useRouter();
+  const [notifications, setNotifications] = useState<NotificationItem[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  const handleMarkAsRead = (id: number) => {
+  useEffect(() => {
+    const fetchNotifications = async () => {
+      setIsLoading(true);
+      try {
+        const response = await fetch("/api/notifications");
+        if (response.status === 401) {
+          router.push("/login");
+          return;
+        }
+        const result = await response.json();
+        if (!response.ok || !result.success) {
+          setErrorMsg(result.message || "Gagal memuat notifikasi.");
+          return;
+        }
+        setNotifications(Array.isArray(result.data) ? result.data : []);
+      } catch {
+        setErrorMsg("Gagal terhubung ke server.");
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchNotifications();
+  }, [router]);
+
+  const handleMarkAsRead = async (id: number) => {
     setNotifications((prev) =>
       prev.map((item) => (item.id === id ? { ...item, isRead: true } : item)),
     );
+    try {
+      await fetch("/api/notifications", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id }),
+      });
+    } catch {
+      // Abaikan kegagalan jaringan sementara agar UI tetap responsif
+    }
   };
 
-  const handleMarkAllAsRead = () => {
+  const handleMarkAllAsRead = async () => {
     setNotifications((prev) => prev.map((item) => ({ ...item, isRead: true })));
+    try {
+      await fetch("/api/notifications", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ markAll: true }),
+      });
+    } catch {
+      // Abaikan kegagalan jaringan sementara
+    }
   };
 
   const unreadCount = notifications.filter((item) => !item.isRead).length;
@@ -81,8 +102,17 @@ export default function NotificationPage() {
         </div>
 
         {/* DAFTAR NOTIFIKASI */}
+        {errorMsg && (
+          <div className="mb-4 p-3 rounded-xl bg-red-100 text-red-800 text-xs font-semibold">
+            {errorMsg}
+          </div>
+        )}
         <div className="flex flex-col gap-4">
-          {notifications.length === 0 ? (
+          {isLoading ? (
+            <div className="bg-white rounded-2xl p-12 text-center text-gray-400 border border-gray-200">
+              Memuat pengingat jadwal...
+            </div>
+          ) : notifications.length === 0 ? (
             <div className="bg-white rounded-2xl p-12 text-center text-gray-400 border border-gray-200">
               Belum ada pengingat saat ini.
             </div>
