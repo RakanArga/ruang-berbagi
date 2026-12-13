@@ -52,54 +52,52 @@ export const Profil = (): JSX.Element => {
   };
 
   return (
-    <main className="bg-[#b9ffcc] min-h-screen w-full flex flex-col font-sans">
-      {/* Top Black Bar */}
-      <div className="w-full h-[49px] bg-black shrink-0" />
-
-      {/* Top Green Header */}
+    <main className="bg-[#f4f9f9] min-h-screen w-full flex flex-col font-sans overflow-x-hidden">
+      {/* Top Teal Header */}
       <header
-        className="w-full bg-[#01934d] px-6 py-4 shrink-0"
+        className="w-full bg-[#1d5a5f] px-4 sm:px-6 py-3.5 sm:py-4 shrink-0"
         aria-label="Header Profil"
       >
-        <div className="max-w-2xl mx-auto flex items-center justify-between">
-          {/* Kiri: Logo + Judul Profil */}
-          <div className="flex items-center gap-3.5">
+        <div className="max-w-2xl mx-auto flex items-center justify-between gap-2">
+          {/* Kiri: Logo Ruang Berbagi */}
+          <Link
+            href="/dashboard"
+            aria-label="Beranda Ruang Berbagi"
+            className="flex items-center shrink-0 active:scale-95 transition touch-manipulation"
+          >
             <img
               src="/Icon.svg"
               alt="Logo Ruang Berbagi"
-              className="w-11 h-11 object-contain shrink-0"
+              className="h-10 sm:h-14 w-auto object-contain pointer-events-none"
             />
-            <h1 className="font-bold text-[#b9ffcc] text-2xl tracking-tight">
-              Profil
-            </h1>
-          </div>
+          </Link>
 
           {/* Kanan: Ikon Home (Kembali ke Dashboard) */}
           <Link
             href="/dashboard"
             aria-label="Kembali ke Dashboard"
-            className="w-9 h-9 flex items-center justify-center hover:opacity-80 transition"
+            className="p-2 min-w-[44px] min-h-[44px] flex items-center justify-center active:scale-95 md:hover:opacity-80 transition shrink-0 touch-manipulation"
           >
             <img
               src="/Home.svg"
               alt="Beranda"
-              className="w-8 h-8 object-contain"
+              className="w-7 h-7 sm:w-8 sm:h-8 object-contain pointer-events-none"
             />
           </Link>
         </div>
       </header>
 
       {/* Main Content Container */}
-      <section className="flex-1 w-full max-w-md mx-auto px-6 py-8 flex flex-col gap-9">
+      <section className="flex-1 w-full max-w-md mx-auto px-5 sm:px-6 py-7 sm:py-8 flex flex-col gap-8 sm:gap-9">
         {/* Bagian 1: Gambar Profil */}
-        <div className="flex flex-col gap-5">
-          <h2 className="font-bold text-[#30ae6f] text-lg underline underline-offset-4 decoration-2">
+        <div className="flex flex-col gap-4 sm:gap-5">
+          <h2 className="font-bold text-[#1d5a5f] text-lg underline underline-offset-4 decoration-2">
             Gambar Profil
           </h2>
 
-          <div className="flex items-center gap-5">
+          <div className="flex items-center gap-3.5 sm:gap-5">
             {/* Lingkaran Avatar */}
-            <div className="w-24 h-24 rounded-full bg-white border-2 border-[#30ae6f] overflow-hidden flex items-center justify-center shrink-0">
+            <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-white border-[2.5px] border-[#1d5a5f] overflow-hidden flex items-center justify-center shrink-0">
               {profileImage && (
                 <img
                   src={profileImage}
@@ -120,9 +118,9 @@ export const Profil = (): JSX.Element => {
             />
 
             {/* Tombol Upload & Hapus Gambar */}
-            <div className="flex-1 flex flex-col gap-3">
+            <div className="flex-1 min-w-0 flex flex-col gap-2.5 sm:gap-3">
               {/* Baris Upload Dari Perangkat */}
-              <div className="flex items-center gap-2.5">
+              <div className="flex items-center gap-2">
                 <img
                   src="/Image.svg"
                   alt=""
@@ -132,14 +130,14 @@ export const Profil = (): JSX.Element => {
                 <button
                   type="button"
                   onClick={handleUploadClick}
-                  className="flex-1 bg-[#b9ffcc] border-2 border-[#30ae6f] rounded-full px-4 py-2 font-bold text-[#01934d] text-xs sm:text-sm text-center hover:bg-white transition cursor-pointer"
+                  className="flex-1 min-h-[38px] bg-[#1d5a5f] border-2 border-[#1d5a5f] rounded-full px-3 sm:px-4 py-1.5 sm:py-2 font-bold text-[#eafaf8] text-xs sm:text-sm text-center leading-tight active:scale-95 md:hover:bg-[#154549] transition cursor-pointer touch-manipulation"
                 >
                   Upload Dari Perangkat
                 </button>
               </div>
 
               {/* Baris Hapus Gambar */}
-              <div className="flex items-center gap-2.5">
+              <div className="flex items-center gap-2">
                 <img
                   src="/Trash.svg"
                   alt=""
@@ -149,7 +147,7 @@ export const Profil = (): JSX.Element => {
                 <button
                   type="button"
                   onClick={handleRemoveImage}
-                  className="flex-1 bg-[#b9ffcc] border-2 border-[#30ae6f] rounded-full px-4 py-2 font-bold text-[#01934d] text-xs sm:text-sm text-center hover:bg-white transition cursor-pointer"
+                  className="flex-1 min-h-[38px] bg-[#1d5a5f] border-2 border-[#1d5a5f] rounded-full px-3 sm:px-4 py-1.5 sm:py-2 font-bold text-[#eafaf8] text-xs sm:text-sm text-center leading-tight active:scale-95 md:hover:bg-[#154549] transition cursor-pointer touch-manipulation"
                 >
                   Hapus Gambar
                 </button>
@@ -159,17 +157,17 @@ export const Profil = (): JSX.Element => {
         </div>
 
         {/* Bagian 2: Informasi Akun */}
-        <div className="flex flex-col gap-5">
-          <h2 className="font-bold text-[#30ae6f] text-lg underline underline-offset-4 decoration-2">
+        <div className="flex flex-col gap-4 sm:gap-5">
+          <h2 className="font-bold text-[#1d5a5f] text-lg underline underline-offset-4 decoration-2">
             Informasi Akun
           </h2>
 
-          <form className="flex flex-col gap-4">
+          <form className="flex flex-col gap-3.5 sm:gap-4">
             {/* Baris Username */}
-            <div className="grid grid-cols-[88px_1fr_auto] items-center gap-2.5">
+            <div className="grid grid-cols-[78px_minmax(0,1fr)_auto] sm:grid-cols-[88px_minmax(0,1fr)_auto] items-center gap-2 sm:gap-2.5">
               <label
                 htmlFor="profile-username"
-                className="font-bold text-[#01934d] text-sm"
+                className="font-bold text-[#142d2e] text-xs sm:text-sm"
               >
                 Username
               </label>
@@ -182,9 +180,9 @@ export const Profil = (): JSX.Element => {
                 onChange={(e) => setUsername(e.target.value)}
                 onBlur={() => setEditingField(null)}
                 placeholder="Username Pengguna"
-                className={`w-full bg-[#f6f4f1] border-2 border-[#01934d] rounded-full px-4 py-2 text-sm text-black placeholder:italic placeholder:text-black/60 focus:outline-none ${
+                className={`w-full min-w-0 bg-[#c2dede] border-2 border-[#1d5a5f] rounded-full px-3.5 sm:px-4 py-2 text-xs sm:text-sm text-[#142d2e] placeholder:italic placeholder:text-[#4e8085] focus:outline-none ${
                   editingField === "username"
-                    ? "ring-2 ring-[#30ae6f]"
+                    ? "ring-2 ring-[#4e8085] bg-[#daf6f7]"
                     : "cursor-default"
                 }`}
               />
@@ -192,22 +190,21 @@ export const Profil = (): JSX.Element => {
                 type="button"
                 onClick={() => handleEditClick("username")}
                 aria-label="Edit Username"
-                className="p-1 hover:opacity-75 transition cursor-pointer shrink-0"
+                className="p-2 min-w-[38px] min-h-[38px] flex items-center justify-center active:scale-95 md:hover:opacity-75 transition cursor-pointer shrink-0 touch-manipulation"
               >
-                {/* Sesuaikan src dengan aset ikon edit Anda */}
                 <img
                   src="/Edit.svg"
                   alt="Edit Username"
-                  className="w-5 h-5 object-contain"
+                  className="w-5 h-5 object-contain pointer-events-none"
                 />
               </button>
             </div>
 
             {/* Baris Email */}
-            <div className="grid grid-cols-[88px_1fr_auto] items-center gap-2.5">
+            <div className="grid grid-cols-[78px_minmax(0,1fr)_auto] sm:grid-cols-[88px_minmax(0,1fr)_auto] items-center gap-2 sm:gap-2.5">
               <label
                 htmlFor="profile-email"
-                className="font-bold text-[#01934d] text-sm"
+                className="font-bold text-[#142d2e] text-xs sm:text-sm"
               >
                 Email
               </label>
@@ -220,9 +217,9 @@ export const Profil = (): JSX.Element => {
                 onChange={(e) => setEmail(e.target.value)}
                 onBlur={() => setEditingField(null)}
                 placeholder="Email Pengguna"
-                className={`w-full bg-[#f6f4f1] border-2 border-[#01934d] rounded-full px-4 py-2 text-sm text-black placeholder:italic placeholder:text-black/60 focus:outline-none ${
+                className={`w-full min-w-0 bg-[#c2dede] border-2 border-[#1d5a5f] rounded-full px-3.5 sm:px-4 py-2 text-xs sm:text-sm text-[#142d2e] placeholder:italic placeholder:text-[#4e8085] focus:outline-none ${
                   editingField === "email"
-                    ? "ring-2 ring-[#30ae6f]"
+                    ? "ring-2 ring-[#4e8085] bg-[#daf6f7]"
                     : "cursor-default"
                 }`}
               />
@@ -230,22 +227,21 @@ export const Profil = (): JSX.Element => {
                 type="button"
                 onClick={() => handleEditClick("email")}
                 aria-label="Edit Email"
-                className="p-1 hover:opacity-75 transition cursor-pointer shrink-0"
+                className="p-2 min-w-[38px] min-h-[38px] flex items-center justify-center active:scale-95 md:hover:opacity-75 transition cursor-pointer shrink-0 touch-manipulation"
               >
-                {/* Sesuaikan src dengan aset ikon edit Anda */}
                 <img
                   src="/Edit.svg"
                   alt="Edit Email"
-                  className="w-5 h-5 object-contain"
+                  className="w-5 h-5 object-contain pointer-events-none"
                 />
               </button>
             </div>
 
             {/* Baris Password */}
-            <div className="grid grid-cols-[88px_1fr_auto] items-center gap-2.5">
+            <div className="grid grid-cols-[78px_minmax(0,1fr)_auto] sm:grid-cols-[88px_minmax(0,1fr)_auto] items-center gap-2 sm:gap-2.5">
               <label
                 htmlFor="profile-password"
-                className="font-bold text-[#01934d] text-sm"
+                className="font-bold text-[#142d2e] text-xs sm:text-sm"
               >
                 Password
               </label>
@@ -258,9 +254,9 @@ export const Profil = (): JSX.Element => {
                 onChange={(e) => setPassword(e.target.value)}
                 onBlur={() => setEditingField(null)}
                 placeholder="Password Pengguna"
-                className={`w-full bg-[#f6f4f1] border-2 border-[#01934d] rounded-full px-4 py-2 text-sm text-black placeholder:italic placeholder:text-black/60 focus:outline-none ${
+                className={`w-full min-w-0 bg-[#c2dede] border-2 border-[#1d5a5f] rounded-full px-3.5 sm:px-4 py-2 text-xs sm:text-sm text-[#142d2e] placeholder:italic placeholder:text-[#4e8085] focus:outline-none ${
                   editingField === "password"
-                    ? "ring-2 ring-[#30ae6f]"
+                    ? "ring-2 ring-[#4e8085] bg-[#daf6f7]"
                     : "cursor-default"
                 }`}
               />
@@ -268,13 +264,12 @@ export const Profil = (): JSX.Element => {
                 type="button"
                 onClick={() => handleEditClick("password")}
                 aria-label="Edit Password"
-                className="p-1 hover:opacity-75 transition cursor-pointer shrink-0"
+                className="p-2 min-w-[38px] min-h-[38px] flex items-center justify-center active:scale-95 md:hover:opacity-75 transition cursor-pointer shrink-0 touch-manipulation"
               >
-                {/* Sesuaikan src dengan aset ikon edit Anda */}
                 <img
                   src="/Edit.svg"
                   alt="Edit Password"
-                  className="w-5 h-5 object-contain"
+                  className="w-5 h-5 object-contain pointer-events-none"
                 />
               </button>
             </div>

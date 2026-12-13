@@ -123,50 +123,43 @@ export const BuatKelas = (): JSX.Element => {
   };
 
   return (
-    <main className="bg-[#b9ffcc] min-h-screen w-full flex flex-col font-sans">
-      {/* Top Black Bar */}
-      <div className="w-full h-[49px] bg-black shrink-0" />
-
-      {/* Top Green Header */}
+    <main className="bg-[#f4f9f9] min-h-screen w-full flex flex-col font-sans overflow-x-hidden">
+      {/* Top Teal Header (Responsif & Rapi di Sisi Kanan) */}
       <header
-        className="w-full bg-[#01934d] px-4 py-3.5 shrink-0"
+        className="w-full bg-[#1d5a5f] px-3 sm:px-5 py-3.5 shrink-0"
         aria-label="Header Buat Kelas"
       >
         <div className="max-w-2xl mx-auto flex items-center justify-between gap-2">
           <Link
             href="/dashboard"
-            className="flex items-center gap-2 shrink-0"
+            className="flex items-center shrink-0 active:scale-95 transition touch-manipulation"
             aria-label="Kembali ke Dashboard"
           >
             <img
               src="/Icon.svg"
               alt="Logo Ruang Berbagi"
-              className="w-10 h-10 object-contain"
+              className="h-9 sm:h-12 w-auto object-contain pointer-events-none"
             />
-            <div className="flex flex-col leading-tight text-[#b9ffcc] text-xs sm:text-sm font-normal">
-              <span>Ruang</span>
-              <span>Berbagi</span>
-            </div>
           </Link>
 
-          <div className="flex items-center gap-2 sm:gap-2.5">
+          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
             <button
               type="button"
               onClick={handleDeleteClass}
               aria-label="Hapus Kelas"
-              className="p-1.5 hover:opacity-80 transition cursor-pointer shrink-0"
+              className="p-1.5 min-w-[36px] min-h-[36px] flex items-center justify-center active:scale-95 md:hover:opacity-80 transition cursor-pointer shrink-0 touch-manipulation"
             >
               <img
                 src="/trash2.svg"
                 alt="Hapus Kelas"
-                className="w-6 h-6 object-contain"
+                className="w-5 h-5 sm:w-6 sm:h-6 object-contain pointer-events-none"
               />
             </button>
 
             <button
               type="button"
               onClick={handleSaveDraft}
-              className="px-3.5 py-1.5 bg-transparent border-2 border-[#b9ffcc] rounded-full font-bold text-[#b9ffcc] text-xs sm:text-sm hover:bg-[#b9ffcc]/10 transition cursor-pointer"
+              className="px-3 sm:px-4 py-1.5 min-h-[36px] bg-transparent border-2 border-[#eafaf8] rounded-full font-bold text-[#eafaf8] text-[11px] sm:text-sm whitespace-nowrap active:scale-95 md:hover:bg-[#eafaf8]/10 transition cursor-pointer touch-manipulation"
             >
               Simpan
             </button>
@@ -174,7 +167,7 @@ export const BuatKelas = (): JSX.Element => {
             <button
               type="button"
               onClick={handlePublish}
-              className="px-3.5 py-1.5 bg-[#b9ffcc] border-2 border-[#8ce4ad] rounded-full font-bold text-[#01934d] text-xs sm:text-sm hover:bg-white transition cursor-pointer"
+              className="px-3 sm:px-4 py-1.5 min-h-[36px] bg-[#eafaf8] border-2 border-[#daf6f7] rounded-full font-bold text-[#1d5a5f] text-[11px] sm:text-sm whitespace-nowrap active:scale-95 md:hover:bg-white transition cursor-pointer touch-manipulation"
             >
               Publikasi
             </button>
@@ -183,7 +176,7 @@ export const BuatKelas = (): JSX.Element => {
       </header>
 
       {/* Main Content Form */}
-      <section className="flex-1 w-full max-w-md mx-auto px-6 py-7 flex flex-col gap-5">
+      <section className="flex-1 w-full max-w-md mx-auto px-5 sm:px-6 py-7 flex flex-col gap-5">
         {/* Banner Peringatan Validasi (Muncul jika ada kolom wajib yang kosong) */}
         {errorMessage && (
           <div
@@ -196,12 +189,12 @@ export const BuatKelas = (): JSX.Element => {
 
         {/* 1. Sampul Kelas (Thumbnail) */}
         <div className="flex flex-col gap-2.5">
-          <label className="font-bold text-[#01934d] text-sm">
+          <label className="font-bold text-[#1d5a5f] text-sm">
             Sampul Kelas (Thumbnail):
           </label>
 
-          <div className="flex items-center gap-4">
-            <div className="w-[125px] h-[125px] bg-white border-2 border-[#30ae6f] overflow-hidden flex items-center justify-center shrink-0">
+          <div className="flex items-center gap-3 sm:gap-4">
+            <div className="w-[108px] h-[108px] sm:w-[125px] sm:h-[125px] bg-white border-2 border-[#1d5a5f] overflow-hidden flex items-center justify-center shrink-0">
               {thumbnail && (
                 <img
                   src={thumbnail}
@@ -220,7 +213,7 @@ export const BuatKelas = (): JSX.Element => {
               aria-label="Upload sampul kelas"
             />
 
-            <div className="flex-1 flex flex-col gap-2.5">
+            <div className="flex-1 min-w-0 flex flex-col gap-2.5">
               <div className="flex items-center gap-2">
                 <img
                   src="/Image.svg"
@@ -231,7 +224,7 @@ export const BuatKelas = (): JSX.Element => {
                 <button
                   type="button"
                   onClick={handleUploadClick}
-                  className="flex-1 bg-[#b9ffcc] border-2 border-[#30ae6f] rounded-full px-3 py-1.5 font-bold text-[#01934d] text-xs text-center hover:bg-white transition cursor-pointer"
+                  className="flex-1 min-h-[38px] bg-[#1d5a5f] border-2 border-[#1d5a5f] rounded-full px-3 py-1.5 font-bold text-[#eafaf8] text-xs text-center leading-tight active:scale-95 md:hover:bg-[#154549] transition cursor-pointer touch-manipulation"
                 >
                   Upload Dari Perangkat
                 </button>
@@ -247,7 +240,7 @@ export const BuatKelas = (): JSX.Element => {
                 <button
                   type="button"
                   onClick={handleRemoveThumbnail}
-                  className="flex-1 bg-[#b9ffcc] border-2 border-[#30ae6f] rounded-full px-3 py-1.5 font-bold text-[#01934d] text-xs text-center hover:bg-white transition cursor-pointer"
+                  className="flex-1 min-h-[38px] bg-[#1d5a5f] border-2 border-[#1d5a5f] rounded-full px-3 py-1.5 font-bold text-[#eafaf8] text-xs text-center leading-tight active:scale-95 md:hover:bg-[#154549] transition cursor-pointer touch-manipulation"
                 >
                   Hapus Gambar
                 </button>
@@ -260,7 +253,7 @@ export const BuatKelas = (): JSX.Element => {
         <div className="flex flex-col gap-1.5">
           <label
             htmlFor="class-title"
-            className="font-bold text-[#01934d] text-sm"
+            className="font-bold text-[#1d5a5f] text-sm"
           >
             Judul Kelas: <span className="text-red-600">*</span>
           </label>
@@ -273,20 +266,20 @@ export const BuatKelas = (): JSX.Element => {
               setErrorMessage(null);
             }}
             placeholder="Masukkan Judul Kelas..."
-            className="w-full max-w-[270px] bg-[#f6f4f1] border-2 border-[#01934d] rounded-full px-4 py-2 text-xs sm:text-sm text-black placeholder:italic placeholder:text-black/60 focus:outline-none focus:ring-2 focus:ring-[#30ae6f]"
+            className="w-full max-w-[280px] bg-[#c2dede] border-2 border-[#1d5a5f] rounded-full px-4 py-2 text-xs sm:text-sm text-[#142d2e] placeholder:italic placeholder:text-[#4e8085] focus:outline-none focus:ring-2 focus:ring-[#4e8085] focus:bg-[#daf6f7]"
           />
         </div>
 
         {/* 3. Kategori */}
         <div className="flex flex-col gap-1.5 relative">
-          <label className="font-bold text-[#01934d] text-sm">Kategori:</label>
+          <label className="font-bold text-[#1d5a5f] text-sm">Kategori:</label>
 
           <div className="relative inline-block w-fit">
             <button
               type="button"
               onClick={() => setIsCategoryOpen((prev) => !prev)}
               aria-expanded={isCategoryOpen}
-              className="bg-[#01934d] border-2 border-[#30ae6f] rounded-full px-4 py-1.5 font-bold text-[#b9ffcc] text-xs sm:text-sm flex items-center gap-2 hover:opacity-95 transition cursor-pointer"
+              className="min-h-[38px] bg-[#1d5a5f] border-2 border-[#1d5a5f] rounded-full px-4 py-1.5 font-bold text-[#eafaf8] text-xs sm:text-sm flex items-center gap-2 active:scale-95 md:hover:bg-[#154549] transition cursor-pointer touch-manipulation"
             >
               <span>{isCategoryOpen ? "v" : ">"}</span>
               <span>{selectedCategory || "Kategori"}</span>
@@ -295,7 +288,7 @@ export const BuatKelas = (): JSX.Element => {
             {isCategoryOpen && (
               <ul
                 role="listbox"
-                className="absolute left-0 mt-1.5 w-48 bg-[#f6f4f1] border-2 border-[#01934d] rounded-2xl shadow-lg py-1.5 z-20 overflow-hidden"
+                className="absolute left-0 mt-1.5 w-48 bg-[#f4f9f9] border-2 border-[#1d5a5f] rounded-2xl shadow-lg py-1.5 z-20 overflow-hidden"
               >
                 {CATEGORIES.map((category) => (
                   <li key={category}>
@@ -305,10 +298,10 @@ export const BuatKelas = (): JSX.Element => {
                         setSelectedCategory(category);
                         setIsCategoryOpen(false);
                       }}
-                      className={`w-full text-left px-4 py-2 text-xs sm:text-sm transition cursor-pointer ${
+                      className={`w-full text-left px-4 py-2.5 text-xs sm:text-sm transition cursor-pointer touch-manipulation ${
                         selectedCategory === category
-                          ? "bg-[#01934d] text-[#b9ffcc] font-bold"
-                          : "text-[#01934d] hover:bg-[#b9ffcc]/60"
+                          ? "bg-[#1d5a5f] text-[#eafaf8] font-bold"
+                          : "text-[#1d5a5f] active:bg-[#daf6f7] md:hover:bg-[#daf6f7]"
                       }`}
                     >
                       {category}
@@ -324,7 +317,7 @@ export const BuatKelas = (): JSX.Element => {
         <div className="flex flex-col gap-1.5">
           <label
             htmlFor="class-description"
-            className="font-bold text-[#01934d] text-sm"
+            className="font-bold text-[#1d5a5f] text-sm"
           >
             Deskripsi:
           </label>
@@ -334,38 +327,38 @@ export const BuatKelas = (): JSX.Element => {
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="Tambahkan Deskripsi..."
-            className="w-full bg-[#f6f4f1] border-2 border-[#01934d] rounded-[18px] px-4 py-3 text-xs sm:text-sm text-black placeholder:italic placeholder:text-black/60 focus:outline-none focus:ring-2 focus:ring-[#30ae6f] resize-y"
+            className="w-full bg-[#c2dede] border-2 border-[#1d5a5f] rounded-[18px] px-4 py-3 text-xs sm:text-sm text-[#142d2e] placeholder:italic placeholder:text-[#4e8085] focus:outline-none focus:ring-2 focus:ring-[#4e8085] focus:bg-[#daf6f7] resize-y"
           />
         </div>
 
         {/* 5. Syarat & Ketentuan (Wajib minimal 1) */}
         <div className="flex flex-col gap-2">
-          <label className="font-bold text-[#01934d] text-sm">
+          <label className="font-bold text-[#1d5a5f] text-sm">
             Syarat &amp; Ketentuan <span className="text-red-600">*</span>
           </label>
 
           <div className="flex flex-col gap-2.5">
             {termsList.map((term, index) => (
-              <div key={index} className="flex items-center gap-2.5">
+              <div key={index} className="flex items-center gap-2">
                 <input
                   type="text"
                   value={term}
                   onChange={(e) => handleTermChange(index, e.target.value)}
                   placeholder="Masukkan Syarat & Ketentuan..."
                   aria-label={`Syarat dan ketentuan ke-${index + 1}`}
-                  className="flex-1 bg-[#f6f4f1] border-2 border-[#01934d] rounded-full px-4 py-2 text-xs sm:text-sm text-black placeholder:italic placeholder:text-black/60 focus:outline-none focus:ring-2 focus:ring-[#30ae6f]"
+                  className="flex-1 min-w-0 bg-[#c2dede] border-2 border-[#1d5a5f] rounded-full px-4 py-2 text-xs sm:text-sm text-[#142d2e] placeholder:italic placeholder:text-[#4e8085] focus:outline-none focus:ring-2 focus:ring-[#4e8085] focus:bg-[#daf6f7]"
                 />
 
                 <button
                   type="button"
                   onClick={handleAddTerm}
                   aria-label="Tambah syarat dan ketentuan"
-                  className="p-1 hover:opacity-75 transition cursor-pointer shrink-0"
+                  className="p-1.5 min-w-[36px] min-h-[36px] flex items-center justify-center active:scale-95 md:hover:opacity-75 transition cursor-pointer shrink-0 touch-manipulation"
                 >
                   <img
-                    src="/plus2.svg"
+                    src="/plus.svg"
                     alt="Tambah"
-                    className="w-5 h-5 object-contain"
+                    className="w-5 h-5 object-contain pointer-events-none"
                   />
                 </button>
 
@@ -373,12 +366,12 @@ export const BuatKelas = (): JSX.Element => {
                   type="button"
                   onClick={() => handleRemoveTerm(index)}
                   aria-label={`Hapus syarat dan ketentuan ke-${index + 1}`}
-                  className="p-1 hover:opacity-75 transition cursor-pointer shrink-0"
+                  className="p-1.5 min-w-[36px] min-h-[36px] flex items-center justify-center active:scale-95 md:hover:opacity-75 transition cursor-pointer shrink-0 touch-manipulation"
                 >
                   <img
                     src="/trash.svg"
                     alt="Hapus"
-                    className="w-5 h-5 object-contain"
+                    className="w-5 h-5 object-contain pointer-events-none"
                   />
                 </button>
               </div>
@@ -390,7 +383,7 @@ export const BuatKelas = (): JSX.Element => {
         <div className="flex flex-col gap-1.5">
           <label
             htmlFor="payment-method"
-            className="font-bold text-[#01934d] text-sm"
+            className="font-bold text-[#1d5a5f] text-sm"
           >
             Metode Pembayaran <span className="text-red-600">*</span>
           </label>
@@ -403,12 +396,12 @@ export const BuatKelas = (): JSX.Element => {
               setErrorMessage(null);
             }}
             placeholder="Masukkan Metode Pembayaran..."
-            className="w-full max-w-[270px] bg-[#f6f4f1] border-2 border-[#01934d] rounded-full px-4 py-2 text-xs sm:text-sm text-black placeholder:italic placeholder:text-black/60 focus:outline-none focus:ring-2 focus:ring-[#30ae6f]"
+            className="w-full max-w-[280px] bg-[#c2dede] border-2 border-[#1d5a5f] rounded-full px-4 py-2 text-xs sm:text-sm text-[#142d2e] placeholder:italic placeholder:text-[#4e8085] focus:outline-none focus:ring-2 focus:ring-[#4e8085] focus:bg-[#daf6f7]"
           />
         </div>
 
         {/* 7. Checkbox Persetujuan */}
-        <label className="flex items-start gap-3 mt-1 cursor-pointer select-none">
+        <label className="flex items-start gap-3 mt-1 cursor-pointer select-none touch-manipulation">
           <input
             type="checkbox"
             checked={agreed}
@@ -416,9 +409,9 @@ export const BuatKelas = (): JSX.Element => {
               setAgreed(e.target.checked);
               setErrorMessage(null);
             }}
-            className="mt-1 w-6 h-6 rounded-md border-2 border-[#01934d] accent-[#01934d] shrink-0 cursor-pointer"
+            className="mt-1 w-6 h-6 rounded-md border-2 border-[#1d5a5f] accent-[#1d5a5f] shrink-0 cursor-pointer"
           />
-          <span className="text-[#30ae6f] text-xs leading-snug">
+          <span className="text-[#142d2e] text-xs leading-snug">
             *Dengan mengisi checkbox tersebut, Anda menyetujui Syarat &amp;
             Ketentuan serta Kebijakan Privasi kami.
           </span>
