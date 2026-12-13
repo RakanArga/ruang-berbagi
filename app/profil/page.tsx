@@ -152,14 +152,13 @@ export const Profil = (): JSX.Element => {
 
     setIsSaving(true);
     try {
-      // [SIMULASI MISMATCH - Request Payload] Mengirim key yang tidak sesuai kontrak API (full_name alih-alih nama_lengkap)
       const response = await fetch("/api/profile", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          full_name: namaLengkap.trim(),
-          avatar: profileImage,
-          biography: bio,
+          nama_lengkap: namaLengkap.trim(),
+          foto: profileImage,
+          bio,
         }),
       });
 
