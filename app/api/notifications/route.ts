@@ -1,29 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { verifyToken } from '@/lib/jwt';
-
-async function getAuthenticatedUser(req: NextRequest) {
-  const cookieToken = req.cookies.get('auth_token')?.value;
-  const authHeader = req.headers.get('authorization');
-  const bearerToken = authHeader?.startsWith('Bearer ')
-    ? authHeader.split(' ')[1]
-    : undefined;
-
-  const token = cookieToken || bearerToken;
-  if (!token) return null;
-
-  return await verifyToken(token);
-}
+import { getAuthenticatedUser, unauthorizedResponse } from '@/lib/auth';
 
 // GET /api/notifications — Mengambil daftar notifikasi & pengingat jadwal aktif (FR-09)
 export async function GET(req: NextRequest): Promise<NextResponse> {
   try {
     const userSession = await getAuthenticatedUser(req);
     if (!userSession) {
-      return NextResponse.json(
-        { success: false, message: 'Akses ditolak. Silakan login terlebih dahulu.' },
-        { status: 401 }
-      );
+      return unauthorizedResponse();
     }
 
     // Sinkronisasi pengingat browser-based untuk pemesanan berstatus Active/Disetujui
@@ -110,10 +94,7 @@ export async function PATCH(req: NextRequest): Promise<NextResponse> {
   try {
     const userSession = await getAuthenticatedUser(req);
     if (!userSession) {
-      return NextResponse.json(
-        { success: false, message: 'Akses ditolak. Silakan login terlebih dahulu.' },
-        { status: 401 }
-      );
+      return unauthorizedResponse();
     }
 
     const body = await req.json();

@@ -1,14 +1,24 @@
 import { NextRequest, NextResponse } from "next/server";
+import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { Prisma } from "@prisma/client/scripts/default-index.js";
+import {
+  forbiddenResponse,
+  getAuthenticatedUser,
+  unauthorizedResponse,
+} from "@/lib/auth";
 
 type RouteContext = {
   params: Promise<{ id: string }>;
 };
 
 // GET: Mengambil detail sesi dan data cetak invoice
-export async function GET(_request: NextRequest, context: RouteContext) {
+export async function GET(request: NextRequest, context: RouteContext) {
   try {
+    const userSession = await getAuthenticatedUser(request);
+    if (!userSession) {
+      return unauthorizedResponse();
+    }
+
     const { id } = await context.params;
     const idSesi = Number(id);
 
@@ -52,6 +62,15 @@ export async function GET(_request: NextRequest, context: RouteContext) {
       );
     }
 
+    if (
+      sesi.pemesanan.id_mentee !== userSession.id_pengguna &&
+      sesi.pemesanan.id_mentor !== userSession.id_pengguna
+    ) {
+      return forbiddenResponse(
+        "Anda tidak memiliki izin mengakses data sesi ini"
+      );
+    }
+
     return NextResponse.json({
       success: true,
       data: sesi,
@@ -68,6 +87,11 @@ export async function GET(_request: NextRequest, context: RouteContext) {
 // POST: Menyelesaikan sesi belajar sekaligus menerbitkan invoice otomatis
 export async function POST(request: NextRequest, context: RouteContext) {
   try {
+    const userSession = await getAuthenticatedUser(request);
+    if (!userSession) {
+      return unauthorizedResponse();
+    }
+
     const { id } = await context.params;
     const idSesi = Number(id);
 
@@ -92,6 +116,13 @@ export async function POST(request: NextRequest, context: RouteContext) {
 
       if (!sesi) {
         throw new Error("SESI_TIDAK_DITEMUKAN");
+      }
+
+      if (
+        sesi.pemesanan.id_mentee !== userSession.id_pengguna &&
+        sesi.pemesanan.id_mentor !== userSession.id_pengguna
+      ) {
+        throw new Error("FORBIDDEN");
       }
 
       if (sesi.status_sesi === "Selesai" || sesi.invoice) {
@@ -147,6 +178,11 @@ export async function POST(request: NextRequest, context: RouteContext) {
         return NextResponse.json(
           { success: false, message: "Sesi belajar tidak ditemukan" },
           { status: 404 }
+        );
+      }
+      if (error.message === "FORBIDDEN") {
+        return forbiddenResponse(
+          "Anda tidak memiliki izin menyelesaikan sesi ini"
         );
       }
       if (error.message === "SESI_SUDAH_SELESAI") {
