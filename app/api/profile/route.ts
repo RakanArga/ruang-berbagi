@@ -51,11 +51,21 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
       );
     }
 
+    // [SIMULASI MISMATCH - Response] Mengubah tipe data & menghilangkan field wajib (profil)
     return NextResponse.json(
       {
         success: true,
-        message: 'Berhasil memuat data profil.',
-        data: pengguna,
+        message: 'Berhasil memuat data profil (simulasi mismatch).',
+        data: {
+          id_pengguna: pengguna.id_pengguna,
+          email: pengguna.email,
+          umur: String(pengguna.umur), // Mismatch: seharusnya number, dikirim string
+          status_akun: pengguna.status_akun,
+          // Mismatch: field `profil` dihilangkan & diganti `profile_data`
+          profile_data: pengguna.profil,
+          skills: 'React, TypeScript', // Mismatch: seharusnya array, dikirim string
+          jadwal: pengguna.jadwal,
+        },
       },
       { status: 200 }
     );

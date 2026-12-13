@@ -32,6 +32,27 @@ export const Profil = (): JSX.Element => {
   const namaInputRef = useRef<HTMLInputElement | null>(null);
   const bioInputRef = useRef<HTMLTextAreaElement | null>(null);
 
+  // Validator kontrak response GET /api/profile untuk mendeteksi mismatch API
+  const validateProfileResponse = (data: unknown): string | null => {
+    if (!data || typeof data !== "object") {
+      return "Struktur response profil tidak valid (bukan objek).";
+    }
+    const record = data as Record<string, unknown>;
+    if (typeof record.email !== "string" || !record.email) {
+      return "Mismatch API: field wajib 'email' hilang atau bukan string.";
+    }
+    if (typeof record.umur !== "number") {
+      return `Mismatch API: tipe data 'umur' tidak sesuai (diharapkan number, diterima ${typeof record.umur}).`;
+    }
+    if (!record.profil || typeof record.profil !== "object") {
+      return "Mismatch API: field wajib 'profil' tidak ditemukan pada response.";
+    }
+    if (!Array.isArray(record.skills)) {
+      return `Mismatch API: tipe data 'skills' tidak sesuai (diharapkan array, diterima ${typeof record.skills}).`;
+    }
+    return null;
+  };
+
   useEffect(() => {
     const fetchProfile = async () => {
       setIsLoadingData(true);
@@ -46,6 +67,13 @@ export const Profil = (): JSX.Element => {
         if (!response.ok || !result.success) {
           setIsError(true);
           setStatusMessage(result.message || "Gagal memuat data profil.");
+          return;
+        }
+
+        const validationError = validateProfileResponse(result.data);
+        if (validationError) {
+          setIsError(true);
+          setStatusMessage(validationError);
           return;
         }
 
@@ -124,13 +152,14 @@ export const Profil = (): JSX.Element => {
 
     setIsSaving(true);
     try {
+      // [SIMULASI MISMATCH - Request Payload] Mengirim key yang tidak sesuai kontrak API (full_name alih-alih nama_lengkap)
       const response = await fetch("/api/profile", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          nama_lengkap: namaLengkap.trim(),
-          foto: profileImage,
-          bio,
+          full_name: namaLengkap.trim(),
+          avatar: profileImage,
+          biography: bio,
         }),
       });
 
