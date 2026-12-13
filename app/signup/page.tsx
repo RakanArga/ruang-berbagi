@@ -1,17 +1,36 @@
 "use client";
 import { FormEvent, JSX, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 export const SignUp = (): JSX.Element => {
+  const router = useRouter();
   const [email, setEmail] = useState("");
-  const [username, setUsername] = useState("");
+  const [nama, setNama] = useState("");
+  const [umur, setUmur] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [isError, setIsError] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
 
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    setStatusMessage(null);
+    setIsError(false);
+
+    const parsedUmur = Number(umur);
+    if (isNaN(parsedUmur) || parsedUmur < 17) {
+      setIsError(true);
+      setStatusMessage("Pendaftaran ditolak. Pengguna harus berusia minimal 17 tahun.");
+      return;
+    }
+
+    if (password.length < 8) {
+      setIsError(true);
+      setStatusMessage("Password minimal harus terdiri dari 8 karakter.");
+      return;
+    }
 
     if (password !== confirmPassword) {
       setIsError(true);
@@ -19,8 +38,38 @@ export const SignUp = (): JSX.Element => {
       return;
     }
 
-    setIsError(false);
-    setStatusMessage(`Pendaftaran berhasil untuk ${username || email}!`);
+    setIsLoading(true);
+    try {
+      const response = await fetch("/api/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: email.trim().toLowerCase(),
+          nama: nama.trim(),
+          umur: parsedUmur,
+          password,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        setIsError(true);
+        setStatusMessage(data.message || "Gagal mendaftarkan akun.");
+        return;
+      }
+
+      setIsError(false);
+      setStatusMessage("Pendaftaran berhasil! Mengalihkan ke halaman login...");
+      setTimeout(() => {
+        router.push("/login");
+      }, 1200);
+    } catch {
+      setIsError(true);
+      setStatusMessage("Gagal terhubung ke server. Silakan coba lagi.");
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -77,19 +126,37 @@ export const SignUp = (): JSX.Element => {
             className="w-full bg-[#4e8085] border-2 border-[#eafaf8] rounded-[16px] px-4 py-3 text-sm text-[#eafaf8] placeholder:italic placeholder:text-[#eafaf8]/75 focus:outline-none focus:ring-2 focus:ring-[#eafaf8] mb-4"
           />
 
-          {/* Input Username */}
+          {/* Input Nama Lengkap */}
           <label
-            htmlFor="username"
+            htmlFor="nama"
             className="font-bold text-[#eafaf8] text-base mb-1.5"
           >
-            Username
+            Nama Lengkap
           </label>
           <input
-            id="username"
+            id="nama"
             type="text"
-            value={username}
-            onChange={(e) => setUsername(e.target.value)}
-            placeholder="Masukkan Username..."
+            value={nama}
+            onChange={(e) => setNama(e.target.value)}
+            placeholder="Masukkan Nama Lengkap..."
+            required
+            className="w-full bg-[#4e8085] border-2 border-[#eafaf8] rounded-[16px] px-4 py-3 text-sm text-[#eafaf8] placeholder:italic placeholder:text-[#eafaf8]/75 focus:outline-none focus:ring-2 focus:ring-[#eafaf8] mb-4"
+          />
+
+          {/* Input Umur */}
+          <label
+            htmlFor="umur"
+            className="font-bold text-[#eafaf8] text-base mb-1.5"
+          >
+            Umur
+          </label>
+          <input
+            id="umur"
+            type="number"
+            min={1}
+            value={umur}
+            onChange={(e) => setUmur(e.target.value)}
+            placeholder="Minimal 17 tahun..."
             required
             className="w-full bg-[#4e8085] border-2 border-[#eafaf8] rounded-[16px] px-4 py-3 text-sm text-[#eafaf8] placeholder:italic placeholder:text-[#eafaf8]/75 focus:outline-none focus:ring-2 focus:ring-[#eafaf8] mb-4"
           />
@@ -131,9 +198,10 @@ export const SignUp = (): JSX.Element => {
           {/* Tombol Sign Up */}
           <button
             type="submit"
-            className="w-full bg-[#eafaf8] border-2 border-[#eafaf8] rounded-full py-2.5 font-bold text-[#1d5a5f] text-base hover:bg-white transition cursor-pointer relative"
+            disabled={isLoading}
+            className="w-full bg-[#eafaf8] border-2 border-[#eafaf8] rounded-full py-2.5 font-bold text-[#1d5a5f] text-base hover:bg-white transition cursor-pointer relative disabled:opacity-60 disabled:cursor-not-allowed"
           >
-            Sign Up
+            {isLoading ? "Mendaftarkan..." : "Sign Up"}
           </button>
 
           {statusMessage && (

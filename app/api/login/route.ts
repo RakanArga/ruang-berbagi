@@ -24,12 +24,12 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       );
     }
 
-    // 3. Cari pengguna di database beserta relasi Profil dan Admin
+    // 3. Cari pengguna di database beserta relasi profil dan admin
     const pengguna = await prisma.pengguna.findUnique({
       where: { email },
       include: {
         profil: true,
-        Admin: true,
+        admin: true,
       },
     });
 
@@ -61,7 +61,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     }
 
     // 6. Tentukan role pengguna (apakah terdaftar di tabel Admin)
-    const isAdmin = Boolean(pengguna.Admin);
+    const isAdmin = Boolean(pengguna.admin);
     const role = isAdmin ? 'ADMIN' : 'USER';
 
     // 7. Buat JWT Token
@@ -71,10 +71,8 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       role,
     });
 
-    // Ambil nama lengkap dari relasi Profil (mendukung relasi 1-to-1 maupun array)
-    const namaLengkap = Array.isArray(pengguna.profil)
-      ? pengguna.profil[0]?.nama_lengkap
-      : (pengguna.profil as any)?.nama_lengkap;
+    // Ambil nama lengkap dari relasi profil
+    const namaLengkap = pengguna.profil?.nama_lengkap;
 
     // 8. Siapkan respons JSON & pasang HttpOnly Cookie
     const response = NextResponse.json(

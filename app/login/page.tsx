@@ -1,15 +1,54 @@
 "use client";
 import { FormEvent, JSX, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 export const Login = (): JSX.Element => {
-  const [username, setUsername] = useState("");
+  const router = useRouter();
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const [isError, setIsError] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
 
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setStatusMessage(`Memproses login untuk ${username || "pengguna"}...`);
+    setStatusMessage(null);
+    setIsError(false);
+
+    const trimmedEmail = email.trim().toLowerCase();
+    if (!trimmedEmail || !password) {
+      setIsError(true);
+      setStatusMessage("Email dan password wajib diisi.");
+      return;
+    }
+
+    setIsLoading(true);
+    try {
+      const response = await fetch("/api/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: trimmedEmail, password }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        setIsError(true);
+        setStatusMessage(data.message || "Email atau password salah.");
+        return;
+      }
+
+      setIsError(false);
+      setStatusMessage(data.message || "Login berhasil. Mengalihkan...");
+      router.push("/dashboard");
+      router.refresh();
+    } catch {
+      setIsError(true);
+      setStatusMessage("Gagal terhubung ke server. Silakan coba lagi.");
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -49,19 +88,19 @@ export const Login = (): JSX.Element => {
           onSubmit={handleSubmit}
           className="w-full max-w-[300px] flex flex-col"
         >
-          {/* Input Username */}
+          {/* Input Email */}
           <label
-            htmlFor="username"
+            htmlFor="email"
             className="font-bold text-[#eafaf8] text-base mb-1.5"
           >
-            Username
+            Email
           </label>
           <input
-            id="username"
-            type="text"
-            value={username}
-            onChange={(e) => setUsername(e.target.value)}
-            placeholder="Masukkan Username..."
+            id="email"
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="Masukkan Alamat Email..."
             required
             className="w-full bg-[#4e8085] border-2 border-[#eafaf8] rounded-[16px] px-4 py-3 text-sm text-[#eafaf8] placeholder:italic placeholder:text-[#eafaf8]/75 focus:outline-none focus:ring-2 focus:ring-[#eafaf8] mb-4"
           />
@@ -86,9 +125,10 @@ export const Login = (): JSX.Element => {
           {/* Tombol Login */}
           <button
             type="submit"
-            className="w-full bg-[#eafaf8] border-2 border-[#eafaf8] rounded-full py-2.5 font-bold text-[#1d5a5f] text-base hover:bg-white transition cursor-pointer"
+            disabled={isLoading}
+            className="w-full bg-[#eafaf8] border-2 border-[#eafaf8] rounded-full py-2.5 font-bold text-[#1d5a5f] text-base hover:bg-white transition cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
           >
-            Login
+            {isLoading ? "Memproses..." : "Login"}
           </button>
 
           {/* Garis Pembatas Horizontal */}
@@ -106,7 +146,9 @@ export const Login = (): JSX.Element => {
             <p
               role="status"
               aria-live="polite"
-              className="mt-4 text-center text-xs text-[#eafaf8]"
+              className={`mt-4 text-center text-xs font-medium ${
+                isError ? "text-[#ffd6d6]" : "text-[#eafaf8]"
+              }`}
             >
               {statusMessage}
             </p>

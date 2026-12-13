@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
 import { prisma } from '@/lib/prisma';
-import { Prisma } from '@prisma/client/scripts/default-index.js';
+import { Prisma } from '@prisma/client';
 
 
 interface RegisterInput {
@@ -11,7 +11,7 @@ interface RegisterInput {
   nama: string;
 }
 
-export const registerUser = async (req: NextRequest): Promise<NextResponse> => {
+export async function POST(req: NextRequest): Promise<NextResponse> {
   try {
     // 1. Parse JSON dari NextRequest menggunakan await req.json()
     const rawBody: RegisterInput = await req.json();
@@ -85,7 +85,7 @@ export const registerUser = async (req: NextRequest): Promise<NextResponse> => {
           email: email,
           password: hashedPassword,
           umur: umur,
-          status_akun: 'AKTIF',
+          status_akun: 'ACTIVE',
         },
       });
 
