@@ -18,6 +18,7 @@ model Pengguna {
   profil         Profil?
   admin          Admin?
   skills         Skill[]
+  kelas_dibuat   Skill[]      @relation("MentorSkills")
   jadwal         Jadwal[]
   pesanan_mentee Pemesanan[]  @relation("MenteePemesanan")
   pesanan_mentor Pemesanan[]  @relation("MentorPemesanan")
@@ -47,10 +48,16 @@ model Admin {
 
 // 4. Tabel Skill
 model Skill {
-  id_skill   Int        @id @default(autoincrement())
-  nama_skill String
-  kategori   String
-  pengguna   Pengguna[]
+  id_skill          Int        @id @default(autoincrement())
+  id_mentor         Int?
+  nama_skill        String
+  kategori          String
+  deskripsi         String?    @db.Text
+  syarat            String[]   @default([])
+  metode_pembayaran String     @default("")
+  status            String     @default("PUBLISHED")
+  mentor            Pengguna?  @relation("MentorSkills", fields: [id_mentor], references: [id_pengguna], onDelete: Cascade)
+  pengguna          Pengguna[]
 }
 
 // 5. Tabel Jadwal

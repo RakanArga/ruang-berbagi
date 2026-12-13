@@ -1,27 +1,14 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 
 interface ReportItem {
   id: string;
-  targetUser: string;
   kategori: string;
   deskripsi: string;
-  date: string;
-  status: "Menunggu" | "Ditinjau" | "Selesai";
+  status: string;
 }
-
-const initialReports: ReportItem[] = [
-  {
-    id: "LAP-001",
-    targetUser: "@budi_dev",
-    kategori: "Jadwal Tidak Sesuai",
-    deskripsi:
-      "Mentor tidak hadir di jadwal yang sudah disepakati tanpa konfirmasi.",
-    date: "09 Des 2026, 16:00",
-    status: "Ditinjau",
-  },
-];
 
 const KATEGORI_OPTIONS = [
   "Perilaku Tidak Pantas",
@@ -32,32 +19,81 @@ const KATEGORI_OPTIONS = [
 ];
 
 export default function ReportPage() {
-  const [reports, setReports] = useState<ReportItem[]>(initialReports);
+  const router = useRouter();
+  const [reports, setReports] = useState<ReportItem[]>([]);
   const [targetUser, setTargetUser] = useState("");
   const [kategori, setKategori] = useState(KATEGORI_OPTIONS[0]);
   const [deskripsi, setDeskripsi] = useState("");
   const [successMsg, setSuccessMsg] = useState("");
+  const [errorMsg, setErrorMsg] = useState("");
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  useEffect(() => {
+    const fetchReports = async () => {
+      setIsLoading(true);
+      try {
+        const response = await fetch("/api/reports");
+        if (response.status === 401) {
+          router.push("/login");
+          return;
+        }
+        const result = await response.json();
+        if (response.ok && result.success && Array.isArray(result.data)) {
+          setReports(result.data);
+        }
+      } catch {
+        setErrorMsg("Gagal memuat riwayat laporan.");
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchReports();
+  }, [router]);
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!deskripsi.trim()) return;
 
-    const newReport: ReportItem = {
-      id: `LAP-00${reports.length + 1}`,
-      targetUser: targetUser.trim() || "Masalah Umum / Sistem",
-      kategori,
-      deskripsi: deskripsi.trim(),
-      date: "Hari ini, Baru saja",
-      status: "Menunggu",
-    };
+    setErrorMsg("");
+    setSuccessMsg("");
+    setIsSubmitting(true);
 
-    setReports([newReport, ...reports]);
-    setTargetUser("");
-    setKategori(KATEGORI_OPTIONS[0]);
-    setDeskripsi("");
-    setSuccessMsg("Laporan berhasil dikirim ke Admin untuk ditinjau.");
+    try {
+      const response = await fetch("/api/reports", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          targetUser: targetUser.trim(),
+          kategori_masalah: kategori,
+          deskripsi: deskripsi.trim(),
+        }),
+      });
 
-    setTimeout(() => setSuccessMsg(""), 3000);
+      if (response.status === 401) {
+        router.push("/login");
+        return;
+      }
+
+      const result = await response.json();
+      if (!response.ok || !result.success) {
+        setErrorMsg(result.message || "Gagal mengirim laporan.");
+        return;
+      }
+
+      setReports((prev) => [result.data, ...prev]);
+      setTargetUser("");
+      setKategori(KATEGORI_OPTIONS[0]);
+      setDeskripsi("");
+      setSuccessMsg(result.message || "Laporan berhasil dikirim dan tersimpan.");
+
+      setTimeout(() => setSuccessMsg(""), 3000);
+    } catch {
+      setErrorMsg("Gagal terhubung ke server.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -66,8 +102,7 @@ export default function ReportPage() {
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-[#181E2E]">Pusat Laporan</h1>
           <p className="text-sm text-[#1B5E67] mt-1">
-            Laporkan perilaku pengguna atau kendala teknis agar segera
-            ditindaklanjuti Admin.
+            Laporkan perilaku pengguna atau kendala teknis yang kamu temui di platform.
           </p>
         </div>
 
@@ -126,6 +161,12 @@ export default function ReportPage() {
               />
             </div>
 
+            {errorMsg && (
+              <div className="p-3.5 rounded-xl bg-red-100 text-red-800 text-xs font-bold text-center">
+                {errorMsg}
+              </div>
+            )}
+
             {successMsg && (
               <div className="p-3.5 rounded-xl bg-emerald-100 text-emerald-800 text-xs font-bold text-center">
                 {successMsg}
@@ -134,9 +175,10 @@ export default function ReportPage() {
 
             <button
               type="submit"
-              className="w-full py-3.5 rounded-xl bg-[#1B5E67] text-white text-sm font-bold hover:bg-[#181E2E] transition-colors cursor-pointer"
+              disabled={isSubmitting}
+              className="w-full py-3.5 rounded-xl bg-[#1B5E67] text-white text-sm font-bold hover:bg-[#181E2E] transition-colors cursor-pointer disabled:opacity-60"
             >
-              Kirim Laporan
+              {isSubmitting ? "Mengirim..." : "Kirim Laporan"}
             </button>
           </form>
 
@@ -146,7 +188,11 @@ export default function ReportPage() {
               Riwayat Laporan ({reports.length})
             </h2>
 
-            {reports.length === 0 ? (
+            {isLoading ? (
+              <div className="bg-white rounded-2xl p-8 text-center text-gray-400 text-sm border border-gray-200">
+                Memuat riwayat laporan...
+              </div>
+            ) : reports.length === 0 ? (
               <div className="bg-white rounded-2xl p-8 text-center text-gray-400 text-sm border border-gray-200">
                 Belum ada laporan yang dikirim.
               </div>
@@ -159,28 +205,17 @@ export default function ReportPage() {
                   <div className="flex justify-between items-start gap-2">
                     <div>
                       <span className="text-[11px] font-bold text-[#1B5E67]">
-                        {rep.id} • {rep.date}
+                        {rep.id}
                       </span>
                       <h3 className="text-base font-bold text-[#181E2E] mt-0.5">
                         {rep.kategori}
                       </h3>
                     </div>
-                    <span
-                      className={`text-[11px] font-bold px-2.5 py-1 rounded-full shrink-0 ${
-                        rep.status === "Selesai"
-                          ? "bg-emerald-100 text-emerald-800"
-                          : rep.status === "Ditinjau"
-                            ? "bg-amber-100 text-amber-800"
-                            : "bg-white text-[#1B5E67]"
-                      }`}
-                    >
+                    <span className="text-[11px] font-bold px-2.5 py-1 rounded-full shrink-0 bg-white text-[#1B5E67]">
                       {rep.status}
                     </span>
                   </div>
 
-                  <p className="text-xs font-semibold text-[#1B5E67]">
-                    Terlapor: {rep.targetUser}
-                  </p>
                   <p className="text-sm text-[#181E2E]/90 leading-relaxed">
                     {rep.deskripsi}
                   </p>
