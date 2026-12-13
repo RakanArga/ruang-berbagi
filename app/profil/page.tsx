@@ -1,22 +1,71 @@
 "use client";
-import { ChangeEvent, JSX, useRef, useState } from "react";
+import { ChangeEvent, FormEvent, JSX, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
-type EditableField = "username" | "email" | "password";
+type EditableField = "nama" | "bio";
+
+interface SkillItem {
+  id_skill: number;
+  nama_skill: string;
+  kategori: string;
+}
 
 export const Profil = (): JSX.Element => {
+  const router = useRouter();
   const [profileImage, setProfileImage] = useState<string | null>(null);
-  const [username, setUsername] = useState("");
+  const [namaLengkap, setNamaLengkap] = useState("");
   const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [umur, setUmur] = useState<number | "">("");
+  const [bio, setBio] = useState("");
+  const [skills, setSkills] = useState<SkillItem[]>([]);
+
+  const [isLoadingData, setIsLoadingData] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
+  const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const [isError, setIsError] = useState(false);
 
   // State untuk melacak kolom mana yang sedang diedit
   const [editingField, setEditingField] = useState<EditableField | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
-  const usernameInputRef = useRef<HTMLInputElement | null>(null);
-  const emailInputRef = useRef<HTMLInputElement | null>(null);
-  const passwordInputRef = useRef<HTMLInputElement | null>(null);
+  const namaInputRef = useRef<HTMLInputElement | null>(null);
+  const bioInputRef = useRef<HTMLTextAreaElement | null>(null);
+
+  useEffect(() => {
+    const fetchProfile = async () => {
+      setIsLoadingData(true);
+      try {
+        const response = await fetch("/api/profile");
+        if (response.status === 401) {
+          router.push("/login");
+          return;
+        }
+
+        const result = await response.json();
+        if (!response.ok || !result.success) {
+          setIsError(true);
+          setStatusMessage(result.message || "Gagal memuat data profil.");
+          return;
+        }
+
+        const user = result.data;
+        setEmail(user.email || "");
+        setUmur(user.umur ?? "");
+        setNamaLengkap(user.profil?.nama_lengkap || "");
+        setProfileImage(user.profil?.foto || null);
+        setBio(user.profil?.bio || "");
+        setSkills(Array.isArray(user.skills) ? user.skills : []);
+      } catch {
+        setIsError(true);
+        setStatusMessage("Gagal terhubung ke server saat memuat profil.");
+      } finally {
+        setIsLoadingData(false);
+      }
+    };
+
+    fetchProfile();
+  }, [router]);
 
   const handleUploadClick = () => {
     fileInputRef.current?.click();
@@ -26,8 +75,20 @@ export const Profil = (): JSX.Element => {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    const imageUrl = URL.createObjectURL(file);
-    setProfileImage(imageUrl);
+    if (file.size > 1024 * 1024) {
+      setIsError(true);
+      setStatusMessage("Ukuran foto maksimal 1 MB.");
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") {
+        setProfileImage(reader.result);
+        setStatusMessage(null);
+      }
+    };
+    reader.readAsDataURL(file);
   };
 
   const handleRemoveImage = () => {
@@ -45,10 +106,64 @@ export const Profil = (): JSX.Element => {
 
     setEditingField(field);
     setTimeout(() => {
-      if (field === "username") usernameInputRef.current?.focus();
-      if (field === "email") emailInputRef.current?.focus();
-      if (field === "password") passwordInputRef.current?.focus();
+      if (field === "nama") namaInputRef.current?.focus();
+      if (field === "bio") bioInputRef.current?.focus();
     }, 0);
+  };
+
+  const handleSaveProfile = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setStatusMessage(null);
+    setIsError(false);
+
+    if (!namaLengkap.trim()) {
+      setIsError(true);
+      setStatusMessage("Nama lengkap tidak boleh kosong.");
+      return;
+    }
+
+    setIsSaving(true);
+    try {
+      const response = await fetch("/api/profile", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          nama_lengkap: namaLengkap.trim(),
+          foto: profileImage,
+          bio,
+        }),
+      });
+
+      if (response.status === 401) {
+        router.push("/login");
+        return;
+      }
+
+      const result = await response.json();
+      if (!response.ok || !result.success) {
+        setIsError(true);
+        setStatusMessage(result.message || "Gagal memperbarui profil.");
+        return;
+      }
+
+      setIsError(false);
+      setStatusMessage(result.message || "Profil berhasil diperbarui.");
+      setEditingField(null);
+    } catch {
+      setIsError(true);
+      setStatusMessage("Gagal terhubung ke server saat menyimpan profil.");
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleLogout = async () => {
+    try {
+      await fetch("/api/logout", { method: "POST" });
+    } finally {
+      router.push("/login");
+      router.refresh();
+    }
   };
 
   return (
@@ -162,45 +277,50 @@ export const Profil = (): JSX.Element => {
             Informasi Akun
           </h2>
 
-          <form className="flex flex-col gap-3.5 sm:gap-4">
-            {/* Baris Username */}
+          <form onSubmit={handleSaveProfile} className="flex flex-col gap-3.5 sm:gap-4">
+            {isLoadingData && (
+              <p className="text-xs text-[#4e8085] italic">Memuat data profil...</p>
+            )}
+
+            {/* Baris Nama Lengkap */}
             <div className="grid grid-cols-[78px_minmax(0,1fr)_auto] sm:grid-cols-[88px_minmax(0,1fr)_auto] items-center gap-2 sm:gap-2.5">
               <label
-                htmlFor="profile-username"
+                htmlFor="profile-nama"
                 className="font-bold text-[#142d2e] text-xs sm:text-sm"
               >
-                Username
+                Nama
               </label>
               <input
-                ref={usernameInputRef}
-                id="profile-username"
+                ref={namaInputRef}
+                id="profile-nama"
                 type="text"
-                value={username}
-                readOnly={editingField !== "username"}
-                onChange={(e) => setUsername(e.target.value)}
+                value={namaLengkap}
+                readOnly={editingField !== "nama"}
+                onChange={(e) => setNamaLengkap(e.target.value)}
                 onBlur={() => setEditingField(null)}
-                placeholder="Username Pengguna"
+                placeholder="Nama Lengkap"
+                required
                 className={`w-full min-w-0 bg-[#c2dede] border-2 border-[#1d5a5f] rounded-full px-3.5 sm:px-4 py-2 text-xs sm:text-sm text-[#142d2e] placeholder:italic placeholder:text-[#4e8085] focus:outline-none ${
-                  editingField === "username"
+                  editingField === "nama"
                     ? "ring-2 ring-[#4e8085] bg-[#daf6f7]"
                     : "cursor-default"
                 }`}
               />
               <button
                 type="button"
-                onClick={() => handleEditClick("username")}
-                aria-label="Edit Username"
+                onClick={() => handleEditClick("nama")}
+                aria-label="Edit Nama Lengkap"
                 className="p-2 min-w-[38px] min-h-[38px] flex items-center justify-center active:scale-95 md:hover:opacity-75 transition cursor-pointer shrink-0 touch-manipulation"
               >
                 <img
                   src="/Edit.svg"
-                  alt="Edit Username"
+                  alt="Edit Nama Lengkap"
                   className="w-5 h-5 object-contain pointer-events-none"
                 />
               </button>
             </div>
 
-            {/* Baris Email */}
+            {/* Baris Email (Read-only) */}
             <div className="grid grid-cols-[78px_minmax(0,1fr)_auto] sm:grid-cols-[88px_minmax(0,1fr)_auto] items-center gap-2 sm:gap-2.5">
               <label
                 htmlFor="profile-email"
@@ -209,68 +329,119 @@ export const Profil = (): JSX.Element => {
                 Email
               </label>
               <input
-                ref={emailInputRef}
                 id="profile-email"
                 type="email"
                 value={email}
-                readOnly={editingField !== "email"}
-                onChange={(e) => setEmail(e.target.value)}
-                onBlur={() => setEditingField(null)}
+                readOnly
                 placeholder="Email Pengguna"
-                className={`w-full min-w-0 bg-[#c2dede] border-2 border-[#1d5a5f] rounded-full px-3.5 sm:px-4 py-2 text-xs sm:text-sm text-[#142d2e] placeholder:italic placeholder:text-[#4e8085] focus:outline-none ${
-                  editingField === "email"
+                className="w-full min-w-0 bg-[#c2dede]/70 border-2 border-[#1d5a5f] rounded-full px-3.5 sm:px-4 py-2 text-xs sm:text-sm text-[#142d2e]/80 placeholder:italic placeholder:text-[#4e8085] focus:outline-none cursor-default"
+              />
+              <div className="w-[38px]" aria-hidden="true" />
+            </div>
+
+            {/* Baris Umur (Read-only) */}
+            <div className="grid grid-cols-[78px_minmax(0,1fr)_auto] sm:grid-cols-[88px_minmax(0,1fr)_auto] items-center gap-2 sm:gap-2.5">
+              <label
+                htmlFor="profile-umur"
+                className="font-bold text-[#142d2e] text-xs sm:text-sm"
+              >
+                Umur
+              </label>
+              <input
+                id="profile-umur"
+                type="text"
+                value={umur !== "" ? `${umur} tahun` : ""}
+                readOnly
+                placeholder="Umur"
+                className="w-full min-w-0 bg-[#c2dede]/70 border-2 border-[#1d5a5f] rounded-full px-3.5 sm:px-4 py-2 text-xs sm:text-sm text-[#142d2e]/80 placeholder:italic placeholder:text-[#4e8085] focus:outline-none cursor-default"
+              />
+              <div className="w-[38px]" aria-hidden="true" />
+            </div>
+
+            {/* Baris Bio Singkat */}
+            <div className="grid grid-cols-[78px_minmax(0,1fr)_auto] sm:grid-cols-[88px_minmax(0,1fr)_auto] items-start gap-2 sm:gap-2.5">
+              <label
+                htmlFor="profile-bio"
+                className="font-bold text-[#142d2e] text-xs sm:text-sm pt-2"
+              >
+                Bio
+              </label>
+              <textarea
+                ref={bioInputRef}
+                id="profile-bio"
+                rows={3}
+                value={bio}
+                readOnly={editingField !== "bio"}
+                onChange={(e) => setBio(e.target.value)}
+                onBlur={() => setEditingField(null)}
+                placeholder="Ceritakan keahlian atau minat belajarmu..."
+                className={`w-full min-w-0 bg-[#c2dede] border-2 border-[#1d5a5f] rounded-2xl px-3.5 sm:px-4 py-2 text-xs sm:text-sm text-[#142d2e] placeholder:italic placeholder:text-[#4e8085] focus:outline-none resize-none ${
+                  editingField === "bio"
                     ? "ring-2 ring-[#4e8085] bg-[#daf6f7]"
                     : "cursor-default"
                 }`}
               />
               <button
                 type="button"
-                onClick={() => handleEditClick("email")}
-                aria-label="Edit Email"
+                onClick={() => handleEditClick("bio")}
+                aria-label="Edit Bio"
                 className="p-2 min-w-[38px] min-h-[38px] flex items-center justify-center active:scale-95 md:hover:opacity-75 transition cursor-pointer shrink-0 touch-manipulation"
               >
                 <img
                   src="/Edit.svg"
-                  alt="Edit Email"
+                  alt="Edit Bio"
                   className="w-5 h-5 object-contain pointer-events-none"
                 />
               </button>
             </div>
 
-            {/* Baris Password */}
-            <div className="grid grid-cols-[78px_minmax(0,1fr)_auto] sm:grid-cols-[88px_minmax(0,1fr)_auto] items-center gap-2 sm:gap-2.5">
-              <label
-                htmlFor="profile-password"
-                className="font-bold text-[#142d2e] text-xs sm:text-sm"
-              >
-                Password
-              </label>
-              <input
-                ref={passwordInputRef}
-                id="profile-password"
-                type="password"
-                value={password}
-                readOnly={editingField !== "password"}
-                onChange={(e) => setPassword(e.target.value)}
-                onBlur={() => setEditingField(null)}
-                placeholder="Password Pengguna"
-                className={`w-full min-w-0 bg-[#c2dede] border-2 border-[#1d5a5f] rounded-full px-3.5 sm:px-4 py-2 text-xs sm:text-sm text-[#142d2e] placeholder:italic placeholder:text-[#4e8085] focus:outline-none ${
-                  editingField === "password"
-                    ? "ring-2 ring-[#4e8085] bg-[#daf6f7]"
-                    : "cursor-default"
+            {/* Daftar Skill */}
+            {skills.length > 0 && (
+              <div className="flex flex-col gap-1.5 pt-1">
+                <span className="font-bold text-[#142d2e] text-xs sm:text-sm">
+                  Keahlian Terdaftar
+                </span>
+                <div className="flex flex-wrap gap-2">
+                  {skills.map((skill) => (
+                    <span
+                      key={skill.id_skill}
+                      className="bg-[#eafaf8] border border-[#1d5a5f] text-[#1d5a5f] text-xs font-medium px-3 py-1 rounded-full"
+                    >
+                      {skill.nama_skill} ({skill.kategori})
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {statusMessage && (
+              <p
+                role="status"
+                aria-live="polite"
+                className={`text-xs font-medium text-center ${
+                  isError ? "text-red-700" : "text-[#1d5a5f]"
                 }`}
-              />
+              >
+                {statusMessage}
+              </p>
+            )}
+
+            {/* Tombol Simpan & Logout */}
+            <div className="flex flex-col gap-2.5 pt-2">
+              <button
+                type="submit"
+                disabled={isSaving || isLoadingData}
+                className="w-full min-h-[42px] bg-[#1d5a5f] border-2 border-[#1d5a5f] rounded-full px-4 py-2 font-bold text-[#eafaf8] text-sm active:scale-95 md:hover:bg-[#154549] transition cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+              >
+                {isSaving ? "Menyimpan..." : "Simpan Perubahan"}
+              </button>
+
               <button
                 type="button"
-                onClick={() => handleEditClick("password")}
-                aria-label="Edit Password"
-                className="p-2 min-w-[38px] min-h-[38px] flex items-center justify-center active:scale-95 md:hover:opacity-75 transition cursor-pointer shrink-0 touch-manipulation"
+                onClick={handleLogout}
+                className="w-full min-h-[42px] bg-transparent border-2 border-[#1d5a5f] rounded-full px-4 py-2 font-bold text-[#1d5a5f] text-sm active:scale-95 md:hover:bg-[#1d5a5f]/10 transition cursor-pointer"
               >
-                <img
-                  src="/Edit.svg"
-                  alt="Edit Password"
-                  className="w-5 h-5 object-contain pointer-events-none"
-                />
+                Logout
               </button>
             </div>
           </form>

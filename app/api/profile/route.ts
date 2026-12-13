@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { verifyToken } from '@/lib/jwt';
-import { Prisma } from '@prisma/client/scripts/default-index.js';
+import { Prisma } from '@prisma/client';
 
 
 // Helper untuk mengambil payload user dari Cookie atau Header Bearer
@@ -36,9 +36,9 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
         email: true,
         umur: true,
         status_akun: true,
-        Profil: true,
-        Skill: true, // Mengambil relasi Many-to-Many _PenggunaToSkill
-        Jadwal: {
+        profil: true,
+        skills: true, // Mengambil relasi Many-to-Many _PenggunaToSkill
+        jadwal: {
           orderBy: [{ tanggal: 'asc' }, { waktu_mulai: 'asc' }],
         },
       },
@@ -116,7 +116,7 @@ export async function PUT(req: NextRequest): Promise<NextResponse> {
         await tx.pengguna.update({
           where: { id_pengguna: userSession.id_pengguna },
           data: {
-            Skill: {
+            skills: {
               set: skillIds.map((id) => ({ id_skill: Number(id) })),
             },
           },
