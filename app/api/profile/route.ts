@@ -1,32 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { verifyToken } from '@/lib/jwt';
+import { getAuthenticatedUser, unauthorizedResponse } from '@/lib/auth';
 import { Prisma } from '@prisma/client';
-
-
-// Helper untuk mengambil payload user dari Cookie atau Header Bearer
-async function getAuthenticatedUser(req: NextRequest) {
-  const cookieToken = req.cookies.get('auth_token')?.value;
-  const authHeader = req.headers.get('authorization');
-  const bearerToken = authHeader?.startsWith('Bearer ')
-    ? authHeader.split(' ')[1]
-    : undefined;
-
-  const token = cookieToken || bearerToken;
-  if (!token) return null;
-
-  return await verifyToken(token);
-}
 
 // GET /api/profile — Melihat data profil & skill pengguna yang sedang login
 export async function GET(req: NextRequest): Promise<NextResponse> {
   try {
     const userSession = await getAuthenticatedUser(req);
     if (!userSession) {
-      return NextResponse.json(
-        { success: false, message: 'Akses ditolak. Silakan login terlebih dahulu.' },
-        { status: 401 }
-      );
+      return unauthorizedResponse();
     }
 
     const pengguna = await prisma.pengguna.findUnique({
@@ -51,21 +33,11 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
       );
     }
 
-    // [SIMULASI MISMATCH - Response] Mengubah tipe data & menghilangkan field wajib (profil)
     return NextResponse.json(
       {
         success: true,
-        message: 'Berhasil memuat data profil (simulasi mismatch).',
-        data: {
-          id_pengguna: pengguna.id_pengguna,
-          email: pengguna.email,
-          umur: String(pengguna.umur), // Mismatch: seharusnya number, dikirim string
-          status_akun: pengguna.status_akun,
-          // Mismatch: field `profil` dihilangkan & diganti `profile_data`
-          profile_data: pengguna.profil,
-          skills: 'React, TypeScript', // Mismatch: seharusnya array, dikirim string
-          jadwal: pengguna.jadwal,
-        },
+        message: 'Berhasil memuat data profil.',
+        data: pengguna,
       },
       { status: 200 }
     );
@@ -83,10 +55,7 @@ export async function PUT(req: NextRequest): Promise<NextResponse> {
   try {
     const userSession = await getAuthenticatedUser(req);
     if (!userSession) {
-      return NextResponse.json(
-        { success: false, message: 'Akses ditolak. Silakan login terlebih dahulu.' },
-        { status: 401 }
-      );
+      return unauthorizedResponse();
     }
 
     const body = await req.json();

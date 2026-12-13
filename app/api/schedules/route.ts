@@ -1,21 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { verifyToken } from '@/lib/jwt';
-
-
-
-async function getAuthenticatedUser(req: NextRequest) {
-  const cookieToken = req.cookies.get('auth_token')?.value;
-  const authHeader = req.headers.get('authorization');
-  const bearerToken = authHeader?.startsWith('Bearer ')
-    ? authHeader.split(' ')[1]
-    : undefined;
-
-  const token = cookieToken || bearerToken;
-  if (!token) return null;
-
-  return await verifyToken(token);
-}
+import { getAuthenticatedUser, unauthorizedResponse } from '@/lib/auth';
 
 // GET /api/schedules — Melihat daftar jadwal (bisa difilter dengan ?mentorId=1&availableOnly=true)
 export async function GET(req: NextRequest): Promise<NextResponse> {
@@ -24,20 +9,27 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
     const mentorIdParam = searchParams.get('mentorId');
     const availableOnly = searchParams.get('availableOnly') === 'true';
 
-    // Jika mentorId tidak dikirim di query, ambil jadwal milik user yang sedang login
-    let targetUserId: number | undefined;
+    // Jika mentorId tidak dikirim di query, wajib login dan ambil jadwal milik user sendiri
+    let targetUserId: number;
     if (mentorIdParam) {
       targetUserId = Number(mentorIdParam);
+      if (Number.isNaN(targetUserId)) {
+        return NextResponse.json(
+          { success: false, message: 'ID mentor tidak valid.' },
+          { status: 400 }
+        );
+      }
     } else {
       const userSession = await getAuthenticatedUser(req);
-      if (userSession) {
-        targetUserId = userSession.id_pengguna;
+      if (!userSession) {
+        return unauthorizedResponse();
       }
+      targetUserId = userSession.id_pengguna;
     }
 
     const schedules = await prisma.jadwal.findMany({
       where: {
-        ...(targetUserId && { id_pengguna: targetUserId }),
+        id_pengguna: targetUserId,
         ...(availableOnly && { status_tersedia: true }),
       },
       orderBy: [{ tanggal: 'asc' }, { waktu_mulai: 'asc' }],

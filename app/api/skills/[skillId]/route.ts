@@ -1,23 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { verifyToken } from '@/lib/jwt';
+import {
+  forbiddenResponse,
+  getAuthenticatedUser,
+  unauthorizedResponse,
+} from '@/lib/auth';
 
 type RouteContext = {
   params: Promise<{ skillId: string }>;
 };
-
-async function getAuthenticatedUser(req: NextRequest) {
-  const cookieToken = req.cookies.get('auth_token')?.value;
-  const authHeader = req.headers.get('authorization');
-  const bearerToken = authHeader?.startsWith('Bearer ')
-    ? authHeader.split(' ')[1]
-    : undefined;
-
-  const token = cookieToken || bearerToken;
-  if (!token) return null;
-
-  return await verifyToken(token);
-}
 
 // GET /api/skills/[skillId] — Mengambil detail kelas beserta ulasan mentor
 export async function GET(
@@ -148,10 +139,7 @@ export async function PUT(
   try {
     const userSession = await getAuthenticatedUser(req);
     if (!userSession) {
-      return NextResponse.json(
-        { success: false, message: 'Akses ditolak. Silakan login terlebih dahulu.' },
-        { status: 401 }
-      );
+      return unauthorizedResponse();
     }
 
     const { skillId } = await context.params;
@@ -176,10 +164,7 @@ export async function PUT(
     }
 
     if (existing.id_mentor !== userSession.id_pengguna) {
-      return NextResponse.json(
-        { success: false, message: 'Anda tidak memiliki izin mengubah kelas ini.' },
-        { status: 403 }
-      );
+      return forbiddenResponse('Anda tidak memiliki izin mengubah kelas ini.');
     }
 
     const body = await req.json();
@@ -271,10 +256,7 @@ export async function DELETE(
   try {
     const userSession = await getAuthenticatedUser(req);
     if (!userSession) {
-      return NextResponse.json(
-        { success: false, message: 'Akses ditolak. Silakan login terlebih dahulu.' },
-        { status: 401 }
-      );
+      return unauthorizedResponse();
     }
 
     const { skillId } = await context.params;
@@ -299,10 +281,7 @@ export async function DELETE(
     }
 
     if (existing.id_mentor !== userSession.id_pengguna) {
-      return NextResponse.json(
-        { success: false, message: 'Anda tidak memiliki izin menghapus kelas ini.' },
-        { status: 403 }
-      );
+      return forbiddenResponse('Anda tidak memiliki izin menghapus kelas ini.');
     }
 
     await prisma.skill.delete({

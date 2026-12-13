@@ -1,19 +1,26 @@
 import { NextRequest, NextResponse } from "next/server";
+import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
+import {
+  forbiddenResponse,
+  getAuthenticatedUser,
+  unauthorizedResponse,
+} from "@/lib/auth";
 
-// GET: Mengambil daftar pemesanan (bisa difilter berdasarkan id_pengguna)
+// GET: Mengambil daftar pemesanan milik pengguna yang sedang login
 export async function GET(request: NextRequest) {
   try {
-    const { searchParams } = new URL(request.url);
-    const idPenggunaParam = searchParams.get("id_pengguna");
-    const idPengguna = idPenggunaParam ? Number(idPenggunaParam) : undefined;
+    const userSession = await getAuthenticatedUser(request);
+    if (!userSession) {
+      return unauthorizedResponse();
+    }
+
+    const idPengguna = userSession.id_pengguna;
 
     const daftarPesanan = await prisma.pemesanan.findMany({
-      where: idPengguna
-        ? {
-            OR: [{ id_mentee: idPengguna }, { id_mentor: idPengguna }],
-          }
-        : undefined,
+      where: {
+        OR: [{ id_mentee: idPengguna }, { id_mentor: idPengguna }],
+      },
       include: {
         mentee: {
           select: {
@@ -58,17 +65,33 @@ export async function GET(request: NextRequest) {
 // POST: Membuat pemesanan baru sekaligus validasi jadwal anti-bentrok
 export async function POST(request: NextRequest) {
   try {
+    const userSession = await getAuthenticatedUser(request);
+    if (!userSession) {
+      return unauthorizedResponse();
+    }
+
     const body = await request.json();
     const { id_mentee, id_mentor, id_jadwal, jenis_imbalan, detail_imbalan } = body;
 
-    if (!id_mentee || !id_mentor || !id_jadwal || !jenis_imbalan || !detail_imbalan) {
+    if (
+      id_mentee !== undefined &&
+      Number(id_mentee) !== userSession.id_pengguna
+    ) {
+      return forbiddenResponse(
+        "Tidak dapat membuat pemesanan atas nama pengguna lain."
+      );
+    }
+
+    const idMentee = userSession.id_pengguna;
+
+    if (!id_mentor || !id_jadwal || !jenis_imbalan || !detail_imbalan) {
       return NextResponse.json(
         { success: false, message: "Semua field pemesanan wajib diisi" },
         { status: 400 }
       );
     }
 
-    if (Number(id_mentee) === Number(id_mentor)) {
+    if (idMentee === Number(id_mentor)) {
       return NextResponse.json(
         { success: false, message: "Tidak dapat memesan jadwal milik sendiri" },
         { status: 400 }
@@ -76,7 +99,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Transaksi atomik untuk mencegah bentrok jadwal (race condition)
-    const hasilTransaksi = await prisma.$transaction(async (tx) => {
+    const hasilTransaksi = await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
       const jadwal = await tx.jadwal.findUnique({
         where: { id_jadwal: Number(id_jadwal) },
       });
@@ -102,7 +125,7 @@ export async function POST(request: NextRequest) {
 
       const pesananBaru = await tx.pemesanan.create({
         data: {
-          id_mentee: Number(id_mentee),
+          id_mentee: idMentee,
           id_mentor: Number(id_mentor),
           id_jadwal: Number(id_jadwal),
           jenis_imbalan: String(jenis_imbalan),

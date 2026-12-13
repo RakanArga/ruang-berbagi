@@ -23,7 +23,7 @@ export async function verifyToken(token: string): Promise<SessionPayload | null>
   try {
     const { payload } = await jwtVerify(token, encodedKey);
     return payload as unknown as SessionPayload;
-  } catch (error) {
+  } catch {
     return null;
   }
 }
