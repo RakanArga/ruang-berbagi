@@ -11,6 +11,35 @@ interface SkillItem {
   kategori: string;
 }
 
+interface ScheduleItem {
+  id_jadwal: number;
+  tanggal: string;
+  waktu_mulai: string;
+  waktu_selesai: string;
+  status_tersedia: boolean;
+}
+
+function formatScheduleDate(isoDate: string): string {
+  const parsed = new Date(isoDate);
+  if (Number.isNaN(parsed.getTime())) return isoDate;
+  return parsed.toLocaleDateString("id-ID", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+}
+
+function formatScheduleTime(isoTime: string): string {
+  const parsed = new Date(isoTime);
+  if (Number.isNaN(parsed.getTime())) return isoTime;
+  return parsed.toLocaleTimeString("id-ID", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+    timeZone: "UTC",
+  });
+}
+
 export const Profil = (): JSX.Element => {
   const router = useRouter();
   const [profileImage, setProfileImage] = useState<string | null>(null);
@@ -19,6 +48,13 @@ export const Profil = (): JSX.Element => {
   const [umur, setUmur] = useState<number | "">("");
   const [bio, setBio] = useState("");
   const [skills, setSkills] = useState<SkillItem[]>([]);
+  const [schedules, setSchedules] = useState<ScheduleItem[]>([]);
+  const [newDate, setNewDate] = useState("");
+  const [newStartTime, setNewStartTime] = useState("");
+  const [newEndTime, setNewEndTime] = useState("");
+  const [scheduleMessage, setScheduleMessage] = useState<string | null>(null);
+  const [isScheduleError, setIsScheduleError] = useState(false);
+  const [isAddingSchedule, setIsAddingSchedule] = useState(false);
 
   const [isLoadingData, setIsLoadingData] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
@@ -84,6 +120,7 @@ export const Profil = (): JSX.Element => {
         setProfileImage(user.profil?.foto || null);
         setBio(user.profil?.bio || "");
         setSkills(Array.isArray(user.skills) ? user.skills : []);
+        setSchedules(Array.isArray(user.jadwal) ? user.jadwal : []);
       } catch {
         setIsError(true);
         setStatusMessage("Gagal terhubung ke server saat memuat profil.");
@@ -191,6 +228,58 @@ export const Profil = (): JSX.Element => {
     } finally {
       router.push("/login");
       router.refresh();
+    }
+  };
+
+  const handleAddSchedule = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setScheduleMessage(null);
+    setIsScheduleError(false);
+
+    if (!newDate || !newStartTime || !newEndTime) {
+      setIsScheduleError(true);
+      setScheduleMessage("Tanggal, jam mulai, dan jam selesai wajib diisi.");
+      return;
+    }
+
+    setIsAddingSchedule(true);
+    try {
+      const response = await fetch("/api/schedules", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          tanggal: newDate,
+          waktu_mulai: newStartTime,
+          waktu_selesai: newEndTime,
+          status_tersedia: true,
+        }),
+      });
+
+      if (response.status === 401) {
+        router.push("/login");
+        return;
+      }
+
+      const result = await response.json();
+      if (!response.ok || !result.success) {
+        setIsScheduleError(true);
+        setScheduleMessage(result.message || "Gagal menambah slot jadwal.");
+        return;
+      }
+
+      setSchedules((prev) => [...prev, result.data]);
+      setNewDate("");
+      setNewStartTime("");
+      setNewEndTime("");
+      setIsScheduleError(false);
+      setScheduleMessage(
+        result.message || "Slot jadwal ketersediaan berhasil ditambahkan."
+      );
+    } catch {
+      setIsScheduleError(true);
+      setScheduleMessage("Gagal terhubung ke server saat menyimpan jadwal.");
+    } finally {
+      setIsAddingSchedule(false);
     }
   };
 
@@ -473,6 +562,123 @@ export const Profil = (): JSX.Element => {
               </button>
             </div>
           </form>
+        </div>
+
+        {/* Bagian 3: Kelola Jadwal Mengajar (FR-04) */}
+        <div className="flex flex-col gap-4 pt-2 border-t-2 border-[#1d5a5f]/20">
+          <h2 className="font-bold text-[#1d5a5f] text-lg underline underline-offset-4 decoration-2">
+            Jadwal Mengajar
+          </h2>
+
+          <form
+            onSubmit={handleAddSchedule}
+            className="bg-[#eafaf8] border-2 border-[#1d5a5f] rounded-2xl p-4 flex flex-col gap-3"
+          >
+            <div className="flex flex-col gap-1">
+              <label
+                htmlFor="schedule-date"
+                className="font-bold text-[#142d2e] text-xs"
+              >
+                Tanggal
+              </label>
+              <input
+                id="schedule-date"
+                type="date"
+                value={newDate}
+                onChange={(e) => setNewDate(e.target.value)}
+                required
+                className="w-full bg-white border-2 border-[#1d5a5f] rounded-xl px-3 py-2 text-xs text-[#142d2e]"
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div className="flex flex-col gap-1">
+                <label
+                  htmlFor="schedule-start"
+                  className="font-bold text-[#142d2e] text-xs"
+                >
+                  Jam Mulai
+                </label>
+                <input
+                  id="schedule-start"
+                  type="time"
+                  value={newStartTime}
+                  onChange={(e) => setNewStartTime(e.target.value)}
+                  required
+                  className="w-full bg-white border-2 border-[#1d5a5f] rounded-xl px-3 py-2 text-xs text-[#142d2e]"
+                />
+              </div>
+
+              <div className="flex flex-col gap-1">
+                <label
+                  htmlFor="schedule-end"
+                  className="font-bold text-[#142d2e] text-xs"
+                >
+                  Jam Selesai
+                </label>
+                <input
+                  id="schedule-end"
+                  type="time"
+                  value={newEndTime}
+                  onChange={(e) => setNewEndTime(e.target.value)}
+                  required
+                  className="w-full bg-white border-2 border-[#1d5a5f] rounded-xl px-3 py-2 text-xs text-[#142d2e]"
+                />
+              </div>
+            </div>
+
+            {scheduleMessage && (
+              <p
+                role="status"
+                className={`text-xs font-semibold ${
+                  isScheduleError ? "text-red-700" : "text-[#1d5a5f]"
+                }`}
+              >
+                {scheduleMessage}
+              </p>
+            )}
+
+            <button
+              type="submit"
+              disabled={isAddingSchedule}
+              className="w-full min-h-[38px] bg-[#1d5a5f] rounded-full px-4 py-2 font-bold text-[#eafaf8] text-xs sm:text-sm hover:bg-[#154549] transition cursor-pointer disabled:opacity-60"
+            >
+              {isAddingSchedule ? "Menyimpan..." : "Tambah Slot Jadwal"}
+            </button>
+          </form>
+
+          {schedules.length > 0 ? (
+            <div className="flex flex-col gap-2">
+              {schedules.map((sch) => (
+                <div
+                  key={sch.id_jadwal}
+                  className="bg-white border-2 border-[#1d5a5f] rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs"
+                >
+                  <div className="text-[#142d2e]">
+                    <span className="font-bold">
+                      {formatScheduleDate(sch.tanggal)}
+                    </span>{" "}
+                    • {formatScheduleTime(sch.waktu_mulai)} -{" "}
+                    {formatScheduleTime(sch.waktu_selesai)}
+                  </div>
+                  <span
+                    className={`px-2.5 py-0.5 rounded-full font-bold text-[11px] shrink-0 ${
+                      sch.status_tersedia
+                        ? "bg-emerald-100 text-emerald-800"
+                        : "bg-gray-200 text-gray-700"
+                    }`}
+                  >
+                    {sch.status_tersedia ? "Tersedia" : "Terisi"}
+                  </span>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="text-xs text-[#4e8085] italic">
+              Belum ada slot jadwal mengajar. Tambahkan slot di atas agar mentee
+              dapat memesan kelas Anda.
+            </p>
+          )}
         </div>
       </section>
     </main>

@@ -1,16 +1,16 @@
 "use client";
-import { FormEvent, JSX, Suspense, useMemo, useState } from "react";
+import { FormEvent, JSX, Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 
 interface SearchCourseItem {
+  skillId: string;
+  id_skill: number;
   category: string;
   title: string;
-  skillId: string;
-  rating: string;
+  paymentMethod: string;
   author: string;
-  authorImage?: string;
-  thumbnail?: string;
+  authorImage?: string | null;
 }
 
 const CATEGORIES = [
@@ -23,24 +23,6 @@ const CATEGORIES = [
   "Musik",
 ];
 
-// Contoh data kelas (nanti bisa diganti dengan data dari database/API)
-const ALL_COURSES: SearchCourseItem[] = [
-  {
-    category: "Desain",
-    title: "Dasar-Dasar UI/UX Design",
-    skillId: "ASDWERE1203",
-    rating: "4/5",
-    author: "Restu Pratama",
-  },
-  {
-    category: "Pemrograman",
-    title: "Dasar-Dasar React & TypeScript",
-    skillId: "ASDWERE1208",
-    rating: "5/5",
-    author: "Akbar Gilang",
-  },
-];
-
 function PencarianContent(): JSX.Element {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -49,23 +31,53 @@ function PencarianContent(): JSX.Element {
   const [searchInput, setSearchInput] = useState(initialQuery);
   const [selectedCategory, setSelectedCategory] = useState<string>("Semua");
   const [isCategoryOpen, setIsCategoryOpen] = useState(false);
+  const [courses, setCourses] = useState<SearchCourseItem[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  // Filter otomatis berdasarkan kata kunci di URL & kategori yang dipilih
-  const filteredCourses = useMemo(() => {
-    const keyword = initialQuery.trim().toLowerCase();
+  useEffect(() => {
+    let cancelled = false;
 
-    return ALL_COURSES.filter((course) => {
-      const matchesCategory =
-        selectedCategory === "Semua" || course.category === selectedCategory;
-      const matchesKeyword =
-        !keyword ||
-        course.title.toLowerCase().includes(keyword) ||
-        course.category.toLowerCase().includes(keyword) ||
-        course.skillId.toLowerCase().includes(keyword) ||
-        course.author.toLowerCase().includes(keyword);
+    const fetchSkills = async () => {
+      try {
+        const params = new URLSearchParams();
+        if (initialQuery.trim()) {
+          params.set("q", initialQuery.trim());
+        }
+        if (selectedCategory && selectedCategory !== "Semua") {
+          params.set("kategori", selectedCategory);
+        }
 
-      return matchesCategory && matchesKeyword;
-    });
+        const queryStr = params.toString();
+        const url = queryStr ? `/api/skills?${queryStr}` : "/api/skills";
+        const response = await fetch(url);
+        const result = await response.json();
+
+        if (cancelled) return;
+
+        if (!response.ok || !result.success) {
+          setErrorMessage(result.message || "Gagal memuat hasil pencarian.");
+          setCourses([]);
+          return;
+        }
+
+        setCourses(Array.isArray(result.data) ? result.data : []);
+      } catch {
+        if (!cancelled) {
+          setErrorMessage("Gagal terhubung ke server saat mencari kelas.");
+          setCourses([]);
+        }
+      } finally {
+        if (!cancelled) {
+          setIsLoading(false);
+        }
+      }
+    };
+
+    fetchSkills();
+    return () => {
+      cancelled = true;
+    };
   }, [initialQuery, selectedCategory]);
 
   const handleSearchSubmit = (e: FormEvent<HTMLFormElement>) => {
@@ -108,7 +120,7 @@ function PencarianContent(): JSX.Element {
               className="p-1 min-w-[30px] min-h-[30px] flex items-center justify-center shrink-0 cursor-pointer active:scale-95 transition touch-manipulation"
             >
               <img
-                src="/search.svg"
+                src="/Search.svg"
                 alt=""
                 aria-hidden="true"
                 className="w-5 h-5 pointer-events-none"
@@ -132,7 +144,7 @@ function PencarianContent(): JSX.Element {
           {/* Counter Jumlah Kelas */}
           <p className="text-[#1d5a5f] text-xs sm:text-sm font-normal truncate">
             Menampilkan :{" "}
-            <span className="font-bold">{filteredCourses.length} Hasil</span>
+            <span className="font-bold">{courses.length} Hasil</span>
           </p>
 
           {/* Dropdown Filter Kategori */}
@@ -191,54 +203,59 @@ function PencarianContent(): JSX.Element {
           <hr className="border-0 h-[3px] bg-[#1d5a5f] rounded-full mt-1.5 w-[85%]" />
         </div>
 
+        {errorMessage && (
+          <div
+            role="alert"
+            className="bg-red-100 border-2 border-red-400 text-red-800 rounded-2xl p-4 text-xs sm:text-sm font-semibold"
+          >
+            {errorMessage}
+          </div>
+        )}
+
         {/* Grid Hasil Pencarian */}
-        {filteredCourses.length > 0 ? (
+        {isLoading ? (
+          <div className="bg-[#daf6f7] border-2 border-[#1d5a5f] rounded-2xl p-6 text-center text-[#1d5a5f] text-sm">
+            Memuat daftar kelas dari database...
+          </div>
+        ) : courses.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {filteredCourses.map((course) => (
+            {courses.map((course) => (
               <article
                 key={course.skillId}
-                className="bg-[#daf6f7] border-2 border-[#1d5a5f] rounded-[20px] p-3.5 sm:p-4 flex flex-col gap-3.5 shadow-sm"
+                className="bg-[#daf6f7] border-2 border-[#1d5a5f] rounded-[20px] p-4 flex flex-col justify-between gap-3.5 shadow-sm"
               >
-                {/* Baris Atas: Thumbnail Persegi + Detail Kelas */}
-                <div className="flex items-start gap-3 sm:gap-4">
-                  {/* Kotak Sampul Kelas (Thumbnail) */}
-                  <div className="w-[92px] h-[92px] sm:w-[104px] sm:h-[104px] bg-white border-2 border-[#1d5a5f] overflow-hidden flex items-center justify-center shrink-0">
-                    {course.thumbnail && (
-                      <img
-                        src={course.thumbnail}
-                        alt={course.title}
-                        className="w-full h-full object-cover"
-                      />
-                    )}
-                  </div>
-
-                  {/* Info Kategori, Judul, Skill ID, Rating */}
-                  <div className="flex flex-col gap-1 text-[#1d5a5f] min-w-0 flex-1">
-                    <span className="font-bold text-xs">
-                      [ Kategori : {course.category} ]
-                    </span>
-                    <h2 className="text-sm font-normal leading-snug break-words">
-                      {course.title}
-                    </h2>
+                {/* Info Kategori, Judul, Skill ID, Imbalan */}
+                <div className="flex flex-col gap-1 text-[#1d5a5f] min-w-0">
+                  <span className="font-bold text-xs">
+                    [ Kategori : {course.category} ]
+                  </span>
+                  <h2 className="text-base font-bold leading-snug break-words">
+                    {course.title}
+                  </h2>
+                  <span className="text-xs text-[#1d5a5f]/90 truncate">
+                    Skill ID : {course.skillId}
+                  </span>
+                  {course.paymentMethod && (
                     <span className="text-xs text-[#1d5a5f]/90 truncate">
-                      Skill ID : {course.skillId}
+                      Imbalan : {course.paymentMethod}
                     </span>
-                    <span className="text-xs text-[#1d5a5f]/90">
-                      Rating : {course.rating}
-                    </span>
-                  </div>
+                  )}
                 </div>
 
                 {/* Baris Bawah: Avatar + Nama Pembuat Kelas & Tombol Mulai Pelajari */}
-                <div className="flex items-center justify-between gap-2 pt-1">
+                <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#1d5a5f]/20">
                   <div className="flex items-center gap-2 min-w-0">
                     <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white border-2 border-[#1d5a5f] overflow-hidden flex items-center justify-center shrink-0">
-                      {course.authorImage && (
+                      {course.authorImage ? (
                         <img
                           src={course.authorImage}
                           alt={course.author}
                           className="w-full h-full object-cover"
                         />
+                      ) : (
+                        <span className="text-xs font-bold text-[#1d5a5f]">
+                          {course.author.charAt(0).toUpperCase()}
+                        </span>
                       )}
                     </div>
                     <span className="text-[#1d5a5f] text-xs sm:text-sm truncate">

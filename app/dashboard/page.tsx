@@ -1,5 +1,5 @@
 "use client";
-import { FormEvent, JSX, useState } from "react";
+import { FormEvent, JSX, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
@@ -7,53 +7,54 @@ interface SkillCourse {
   category: string;
   title: string;
   skillId: string;
+  href?: string;
   sessionId?: number;
   actionLabel: string;
   hasSettings?: boolean;
   isRatingCard?: boolean;
 }
 
-const continueLearningCourses: SkillCourse[] = [
-  {
-    category: "Desain",
-    title: "Dasar-Dasar UI/UX Design",
-    skillId: "ASDWERE1203",
-    actionLabel: "Lanjut",
-  },
-];
+interface ApiSkillItem {
+  skillId: string;
+  id_skill: number;
+  title: string;
+  category: string;
+  status: string;
+}
 
-const yourClasses: SkillCourse[] = [
-  {
-    category: "Test",
-    title: "Dasar-Dasar UI/UX Design",
-    skillId: "ASDWERE1204",
-    actionLabel: "Lanjut",
-    hasSettings: true,
-  },
-];
-
-const recommendedSkills: SkillCourse[] = [
-  {
-    category: "Desain",
-    title: "Dasar-Dasar UI/UX Design",
-    skillId: "ASDWERE1205",
-    actionLabel: "Mulai Pelajari",
-  },
-];
-
-const completedClasses: SkillCourse[] = [
-  {
-    category: "Desain",
-    title: "Dasar-Dasar UI/UX Design",
-    skillId: "ASDWERE1205",
-    actionLabel: "Rating Kelas",
-    isRatingCard: true,
-  },
-];
+interface ApiRequestItem {
+  id_pemesanan: number;
+  id_mentee: number;
+  id_mentor: number;
+  jenis_imbalan: string;
+  detail_imbalan: string;
+  status: string;
+  mentor?: {
+    email: string;
+    profil?: { nama_lengkap: string } | null;
+  };
+  mentee?: {
+    email: string;
+    profil?: { nama_lengkap: string } | null;
+  };
+  sesi?: {
+    id_sesi: number;
+    status_sesi: string;
+  } | null;
+}
 
 export const Dashboard = (): JSX.Element => {
   const router = useRouter();
   const [searchQuery, setSearchQuery] = useState("");
+
+  // Data nyata dari API
+  const [continueLearningCourses, setContinueLearningCourses] = useState<
+    SkillCourse[]
+  >([]);
+  const [yourClasses, setYourClasses] = useState<SkillCourse[]>([]);
+  const [recommendedSkills, setRecommendedSkills] = useState<SkillCourse[]>([]);
+  const [completedClasses, setCompletedClasses] = useState<SkillCourse[]>([]);
+  const [isLoadingData, setIsLoadingData] = useState(true);
 
   // State untuk Pop-up Rating
   const [ratingCourse, setRatingCourse] = useState<SkillCourse | null>(null);
@@ -61,6 +62,143 @@ export const Dashboard = (): JSX.Element => {
   const [comment, setComment] = useState<string>("");
   const [ratingError, setRatingError] = useState<string | null>(null);
   const [isSubmittingRating, setIsSubmittingRating] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const loadDashboard = async () => {
+      try {
+        const [mineRes, publicRes, reqRes, profileRes] = await Promise.all([
+          fetch("/api/skills?mine=true"),
+          fetch("/api/skills"),
+          fetch("/api/requests"),
+          fetch("/api/profile"),
+        ]);
+
+        if (cancelled) return;
+
+        if (
+          mineRes.status === 401 ||
+          reqRes.status === 401 ||
+          profileRes.status === 401
+        ) {
+          router.push("/login");
+          return;
+        }
+
+        const [mineJson, publicJson, reqJson, profileJson] = await Promise.all([
+          mineRes.json(),
+          publicRes.json(),
+          reqRes.json(),
+          profileRes.json(),
+        ]);
+
+        if (cancelled) return;
+
+        const currentUserId: number | null =
+          profileRes.ok && profileJson.success
+            ? profileJson.data?.id_pengguna ?? null
+            : null;
+
+        if (mineRes.ok && mineJson.success && Array.isArray(mineJson.data)) {
+          setYourClasses(
+            (mineJson.data as ApiSkillItem[]).map((s) => ({
+              category: s.category,
+              title: s.title,
+              skillId: s.skillId,
+              href: `/kelas/${s.skillId}`,
+              actionLabel: s.status === "DRAFT" ? "Draf" : "Lihat",
+              hasSettings: true,
+            }))
+          );
+        }
+
+        if (
+          publicRes.ok &&
+          publicJson.success &&
+          Array.isArray(publicJson.data)
+        ) {
+          setRecommendedSkills(
+            (publicJson.data as ApiSkillItem[]).slice(0, 6).map((s) => ({
+              category: s.category,
+              title: s.title,
+              skillId: s.skillId,
+              href: `/kelas/${s.skillId}`,
+              actionLabel: "Mulai Pelajari",
+            }))
+          );
+        }
+
+        if (reqRes.ok && reqJson.success && Array.isArray(reqJson.data)) {
+          const requests = reqJson.data as ApiRequestItem[];
+
+          const activeItems = requests.filter(
+            (r) => r.status === "Disetujui" || r.status === "Active"
+          );
+          setContinueLearningCourses(
+            activeItems.map((r) => {
+              const isMentor = currentUserId === r.id_mentor;
+              const partnerName = isMentor
+                ? r.mentee?.profil?.nama_lengkap || r.mentee?.email || "Mentee"
+                : r.mentor?.profil?.nama_lengkap || r.mentor?.email || "Mentor";
+              return {
+                category: isMentor ? "Mengajar" : "Belajar",
+                title: `Sesi bersama ${partnerName} (${r.jenis_imbalan})`,
+                skillId: `REQ-${r.id_pemesanan}`,
+                href: "/sessions",
+                actionLabel: "Buka Sesi",
+              };
+            })
+          );
+
+          const completedMenteeItems = requests.filter(
+            (r) =>
+              (r.status === "Selesai" || r.status === "Completed") &&
+              r.sesi?.id_sesi &&
+              (currentUserId === null || r.id_mentee === currentUserId)
+          );
+          setCompletedClasses(
+            completedMenteeItems.map((r) => {
+              const mentorName =
+                r.mentor?.profil?.nama_lengkap || r.mentor?.email || "Mentor";
+              return {
+                category: "Sesi Selesai",
+                title: `Mentoring bersama ${mentorName}`,
+                skillId: `SES-${r.sesi!.id_sesi}`,
+                sessionId: r.sesi!.id_sesi,
+                actionLabel: "Rating Kelas",
+                isRatingCard: true,
+              };
+            })
+          );
+        }
+      } catch {
+        // Biarkan state kosong jika gagal terhubung
+      } finally {
+        if (!cancelled) {
+          setIsLoadingData(false);
+        }
+      }
+    };
+
+    loadDashboard();
+    return () => {
+      cancelled = true;
+    };
+  }, [router]);
+
+  const handleLogout = async () => {
+    if (isLoggingOut) return;
+    setIsLoggingOut(true);
+    try {
+      await fetch("/api/logout", { method: "POST" });
+    } finally {
+      router.push("/login");
+      router.refresh();
+      setIsLoggingOut(false);
+    }
+  };
 
   const handleOpenRatingModal = (course: SkillCourse) => {
     setRatingCourse(course);
@@ -84,7 +222,7 @@ export const Dashboard = (): JSX.Element => {
       return;
     }
 
-    const sessionId = ratingCourse?.sessionId ?? Number(ratingCourse?.skillId);
+    const sessionId = ratingCourse?.sessionId;
     if (!sessionId || Number.isNaN(sessionId)) {
       setRatingError("ID sesi tidak valid untuk pengiriman ulasan.");
       return;
@@ -114,6 +252,9 @@ export const Dashboard = (): JSX.Element => {
         return;
       }
 
+      setCompletedClasses((prev) =>
+        prev.filter((item) => item.sessionId !== sessionId)
+      );
       handleCloseRatingModal();
     } catch {
       setRatingError("Gagal terhubung ke server saat mengirim ulasan.");
@@ -135,7 +276,6 @@ export const Dashboard = (): JSX.Element => {
 
   return (
     <main className="bg-[#f4f9f9] min-h-screen w-full flex flex-col justify-between font-sans">
-
       {/* Top Teal Header & Search Bar */}
       <header
         className="w-full bg-[#1d5a5f] px-5 py-3.5 shrink-0"
@@ -145,12 +285,12 @@ export const Dashboard = (): JSX.Element => {
           <Link
             href="/dashboard"
             aria-label="Beranda Ruang Berbagi"
-            className="w-32 h- flex items-center justify-center shrink-0 relative"
+            className="w-32 h-10 flex items-center justify-center shrink-0 relative"
           >
             <img
               src="/Icon.svg"
               alt="Logo Ruang Berbagi"
-              className="w-full h-full object-contain position:relative"
+              className="w-full h-full object-contain"
             />
           </Link>
 
@@ -158,8 +298,8 @@ export const Dashboard = (): JSX.Element => {
             onSubmit={handleSearch}
             className="flex-1 flex items-center gap-2.5 bg-[#4e8085] border-2 border-[#daf6f7] rounded-full px-4 py-2"
           >
-            <button type="submit" className="shrink-0 cursor-pointer position:relative">
-              <img src="/search.svg" alt="Cari" className="w-5 h-5" />
+            <button type="submit" className="shrink-0 cursor-pointer">
+              <img src="/Search.svg" alt="Cari" className="w-5 h-5" />
             </button>
             <input
               type="text"
@@ -170,6 +310,14 @@ export const Dashboard = (): JSX.Element => {
               className="w-full bg-transparent text-sm text-[#daf6f7] placeholder:italic placeholder:text-[#daf6f7]/80 focus:outline-none"
             />
           </form>
+
+          <Link
+            href="/report"
+            aria-label="Pusat Laporan Masalah"
+            className="px-3.5 py-2 rounded-full bg-[#eafaf8] border-2 border-[#daf6f7] font-bold text-[#1d5a5f] text-xs sm:text-sm whitespace-nowrap hover:bg-white transition shrink-0"
+          >
+            Lapor
+          </Link>
         </div>
       </header>
 
@@ -183,16 +331,24 @@ export const Dashboard = (): JSX.Element => {
           <hr className="border-0 h-[3px] bg-[#1d5a5f] rounded-full mt-2" />
         </div>
 
-        {/* Section 1: Lanjutkan Belajar */}
+        {/* Section 1: Lanjutkan Belajar / Sesi Aktif */}
         <div className="flex flex-col gap-2.5">
           <h2 className="text-[#142d2e] text-base font-normal">
-            Lanjutkan Belajar
+            Lanjutkan Belajar (Sesi Aktif)
           </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-            {continueLearningCourses.map((course) => (
-              <CourseCard key={course.skillId} course={course} />
-            ))}
-          </div>
+          {isLoadingData ? (
+            <p className="text-xs text-[#4e8085] italic">Memuat sesi aktif...</p>
+          ) : continueLearningCourses.length > 0 ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+              {continueLearningCourses.map((course) => (
+                <CourseCard key={course.skillId} course={course} />
+              ))}
+            </div>
+          ) : (
+            <p className="text-xs text-[#4e8085]">
+              Belum ada sesi mentoring aktif saat ini.
+            </p>
+          )}
         </div>
 
         <hr className="border-0 h-[3px] bg-[#1d5a5f] rounded-full w-full max-w-[320px] sm:max-w-full" />
@@ -200,11 +356,23 @@ export const Dashboard = (): JSX.Element => {
         {/* Section 2: Kelas Anda */}
         <div className="flex flex-col gap-2.5">
           <h2 className="text-[#142d2e] text-base font-normal">Kelas Anda</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-            {yourClasses.map((course) => (
-              <CourseCard key={course.skillId} course={course} />
-            ))}
-          </div>
+          {isLoadingData ? (
+            <p className="text-xs text-[#4e8085] italic">Memuat kelas Anda...</p>
+          ) : yourClasses.length > 0 ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+              {yourClasses.map((course) => (
+                <CourseCard key={course.skillId} course={course} />
+              ))}
+            </div>
+          ) : (
+            <p className="text-xs text-[#4e8085]">
+              Anda belum membuat kelas. Klik{" "}
+              <Link href="/buatkelas" className="underline font-bold">
+                Buat Kelas
+              </Link>{" "}
+              untuk mulai mengajar.
+            </p>
+          )}
         </div>
 
         <hr className="border-0 h-[3px] bg-[#1d5a5f] rounded-full w-full max-w-[320px] sm:max-w-full" />
@@ -214,11 +382,21 @@ export const Dashboard = (): JSX.Element => {
           <h2 className="text-[#142d2e] text-base font-normal">
             Rekomendasi Skill Untukmu
           </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-            {recommendedSkills.map((course) => (
-              <CourseCard key={course.skillId} course={course} />
-            ))}
-          </div>
+          {isLoadingData ? (
+            <p className="text-xs text-[#4e8085] italic">
+              Memuat rekomendasi kelas...
+            </p>
+          ) : recommendedSkills.length > 0 ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+              {recommendedSkills.map((course) => (
+                <CourseCard key={course.skillId} course={course} />
+              ))}
+            </div>
+          ) : (
+            <p className="text-xs text-[#4e8085]">
+              Belum ada kelas yang dipublikasikan.
+            </p>
+          )}
         </div>
 
         <hr className="border-0 h-[3px] bg-[#1d5a5f] rounded-full w-full max-w-[320px] sm:max-w-full" />
@@ -228,19 +406,29 @@ export const Dashboard = (): JSX.Element => {
           <h2 className="text-[#142d2e] text-base font-normal">
             Rating Kelas Sebelumnya
           </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-            {completedClasses.map((course) => (
-              <CourseCard
-                key={`completed-${course.skillId}`}
-                course={course}
-                onOpenRating={handleOpenRatingModal}
-              />
-            ))}
-          </div>
+          {isLoadingData ? (
+            <p className="text-xs text-[#4e8085] italic">
+              Memuat sesi selesai...
+            </p>
+          ) : completedClasses.length > 0 ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+              {completedClasses.map((course) => (
+                <CourseCard
+                  key={`completed-${course.skillId}`}
+                  course={course}
+                  onOpenRating={handleOpenRatingModal}
+                />
+              ))}
+            </div>
+          ) : (
+            <p className="text-xs text-[#4e8085]">
+              Belum ada sesi selesai yang menunggu ulasan.
+            </p>
+          )}
         </div>
       </section>
 
-      {/* Bottom Navigation Bar (5 Menu sesuai gambar) */}
+      {/* Bottom Navigation Bar (5 Menu) */}
       <nav
         className="fixed bottom-0 left-0 right-0 w-full bg-[#1d5a5f] px-3 sm:px-6 py-3 z-30 shadow-[0_-2px_10px_rgba(0,0,0,0.08)]"
         aria-label="Navigasi bawah"
@@ -249,11 +437,11 @@ export const Dashboard = (): JSX.Element => {
           {/* 1. Profile */}
           <Link
             href="/profil"
-            className="flex flex-col items-center gap-1.5 group position:relative"
+            className="flex flex-col items-center gap-1.5 group relative"
           >
             <div className="w-11 h-11 rounded-xl bg-[#daf6f7] flex items-center justify-center group-hover:scale-105 transition">
               <img
-                src="/profil.svg"
+                src="/Profil.svg"
                 alt=""
                 aria-hidden="true"
                 className="w-6 h-6 object-contain"
@@ -266,11 +454,10 @@ export const Dashboard = (): JSX.Element => {
 
           {/* 2. Notifikasi */}
           <Link
-            href="/notifikasi"
-            className="flex flex-col items-center gap-1.5 group position:relative"
+            href="/notifications"
+            className="flex flex-col items-center gap-1.5 group relative"
           >
             <div className="w-11 h-11 rounded-xl bg-[#daf6f7] flex items-center justify-center group-hover:scale-105 transition">
-              {/* Sesuaikan src dengan aset ikon lonceng notifikasi Anda */}
               <img
                 src="/Bell.svg"
                 alt=""
@@ -286,11 +473,11 @@ export const Dashboard = (): JSX.Element => {
           {/* 3. Buat Kelas */}
           <Link
             href="/buatkelas"
-            className="flex flex-col items-center gap-1.5 group position:relative"
+            className="flex flex-col items-center gap-1.5 group relative"
           >
             <div className="w-11 h-11 rounded-xl bg-[#daf6f7] flex items-center justify-center group-hover:scale-105 transition">
               <img
-                src="/plus.svg"
+                src="/Plus.svg"
                 alt=""
                 aria-hidden="true"
                 className="w-6 h-6 object-contain"
@@ -301,42 +488,51 @@ export const Dashboard = (): JSX.Element => {
             </span>
           </Link>
 
-          {/* 4. Inbox */}
+          {/* 4. Sesi */}
           <Link
-            href="/inbox"
-            className="flex flex-col items-center gap-1.5 group position:relative"
+            href="/sessions"
+            className="flex flex-col items-center gap-1.5 group relative"
           >
             <div className="w-11 h-11 rounded-xl bg-[#daf6f7] flex items-center justify-center group-hover:scale-105 transition">
-              {/* Sesuaikan src dengan aset ikon inbox Anda */}
-              <img
-                src="/inbox.svg"
-                alt=""
+              <svg
+                className="w-6 h-6 text-[#1d5a5f]"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                viewBox="0 0 24 24"
                 aria-hidden="true"
-                className="w-6 h-6 object-contain"
-              />
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                />
+              </svg>
             </div>
             <span className="font-normal text-[#daf6f7] text-[11px] sm:text-xs text-center">
-              Inbox
+              Sesi
             </span>
           </Link>
 
           {/* 5. Log Out */}
-          <Link
-            href="/login"
-            className="flex flex-col items-center gap-1.5 group position:relative"
+          <button
+            type="button"
+            onClick={handleLogout}
+            disabled={isLoggingOut}
+            className="flex flex-col items-center gap-1.5 group relative cursor-pointer disabled:opacity-60"
           >
             <div className="w-11 h-11 rounded-xl bg-[#daf6f7] flex items-center justify-center group-hover:scale-105 transition">
               <img
-                src="/logout.svg"
+                src="/Logout.svg"
                 alt=""
                 aria-hidden="true"
                 className="w-6 h-6 object-contain"
               />
             </div>
             <span className="font-normal text-[#daf6f7] text-[11px] sm:text-xs text-center">
-              Log Out
+              {isLoggingOut ? "Keluar..." : "Log Out"}
             </span>
-          </Link>
+          </button>
         </div>
       </nav>
 
@@ -371,7 +567,7 @@ export const Dashboard = (): JSX.Element => {
                 type="button"
                 onClick={handleCloseRatingModal}
                 aria-label="Tutup pop-up rating"
-                className="w-7 h-7 rounded-full bg-[#1d5a5f] text-[#daf6f7] font-bold text-sm flex items-center justify-center hover:opacity-85 cursor-pointer shrink-0 position:relative"
+                className="w-7 h-7 rounded-full bg-[#1d5a5f] text-[#daf6f7] font-bold text-sm flex items-center justify-center hover:opacity-85 cursor-pointer shrink-0"
               >
                 ✕
               </button>
@@ -399,7 +595,7 @@ export const Dashboard = (): JSX.Element => {
                           setRatingError(null);
                         }}
                         aria-label={`${starNumber} bintang`}
-                        className="p-0.5 hover:scale-110 transition cursor-pointer position:relative"
+                        className="p-0.5 hover:scale-110 transition cursor-pointer"
                       >
                         <img
                           src={isFilled ? "/Star1.svg" : "/Star2.svg"}
@@ -448,7 +644,7 @@ export const Dashboard = (): JSX.Element => {
               <button
                 type="submit"
                 disabled={isSubmittingRating}
-                className="w-full bg-[#1d5a5f] border-2 border-[#1d5a5f] rounded-full py-2.5 font-bold text-[#daf6f7] text-sm hover:opacity-90 transition cursor-pointer position:relative disabled:opacity-60"
+                className="w-full bg-[#1d5a5f] border-2 border-[#1d5a5f] rounded-full py-2.5 font-bold text-[#daf6f7] text-sm hover:opacity-90 transition cursor-pointer disabled:opacity-60"
               >
                 {isSubmittingRating ? "Mengirim..." : "Kirim"}
               </button>
@@ -470,14 +666,13 @@ const CourseCard = ({
   course,
   onOpenRating,
 }: CourseCardProps): JSX.Element => {
+  const targetHref = course.href || `/kelas/${course.skillId}`;
+
   return (
     <article className="bg-[#daf6f7] border-2 border-[#1d5a5f] rounded-[18px] p-4 flex flex-col justify-between relative shadow-sm hover:border-[#4e8085] transition">
       <div className="flex items-start justify-between gap-2">
-        {/* Bagian teks kartu dapat diklik langsung menuju halaman detail skill */}
-        <Link
-          href={`/kelas/${course.skillId}`}
-          className="flex flex-col gap-1 flex-1 position:relative"
-        >
+        {/* Bagian teks kartu dapat diklik langsung */}
+        <Link href={targetHref} className="flex flex-col gap-1 flex-1">
           <span className="font-bold text-[#1d5a5f] text-xs">
             [ Kategori : {course.category} ]
           </span>
@@ -485,7 +680,7 @@ const CourseCard = ({
             {course.title}
           </h3>
           <span className="text-[#1d5a5f]/90 text-xs">
-            Skill ID : {course.skillId}
+            ID : {course.skillId}
           </span>
         </Link>
 
@@ -494,9 +689,9 @@ const CourseCard = ({
           <Link
             href={`/editkelas/${course.skillId}`}
             aria-label={`Edit ${course.title}`}
-            className="shrink-0 hover:opacity-80 position:relative"
+            className="shrink-0 hover:opacity-80"
           >
-            <img src="/settings.svg" alt="Pengaturan" className="w-7 h-7" />
+            <img src="/Settings.svg" alt="Pengaturan" className="w-7 h-7" />
           </Link>
         )}
       </div>
@@ -507,14 +702,14 @@ const CourseCard = ({
           <button
             type="button"
             onClick={() => onOpenRating?.(course)}
-            className="bg-[#1d5a5f] border-2 border-[#1d5a5f] rounded-full px-6 py-1.5 font-bold text-[#daf6f7] text-xs hover:bg-[#154549] transition cursor-pointer position:relative"
+            className="bg-[#1d5a5f] border-2 border-[#1d5a5f] rounded-full px-6 py-1.5 font-bold text-[#daf6f7] text-xs hover:bg-[#154549] transition cursor-pointer"
           >
             {course.actionLabel}
           </button>
         ) : (
           <Link
-            href={`/kelas/${course.skillId}`}
-            className="bg-[#1d5a5f] border-2 border-[#1d5a5f] rounded-full px-6 py-1.5 font-bold text-[#daf6f7] text-xs hover:bg-[#154549] transition position:relative"
+            href={targetHref}
+            className="bg-[#1d5a5f] border-2 border-[#1d5a5f] rounded-full px-6 py-1.5 font-bold text-[#daf6f7] text-xs hover:bg-[#154549] transition"
           >
             {course.actionLabel}
           </Link>
