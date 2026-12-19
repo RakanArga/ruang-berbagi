@@ -13,20 +13,32 @@ interface RegisterInput {
 
 export async function POST(req: NextRequest): Promise<NextResponse> {
   try {
-    // 1. Parse JSON dari NextRequest menggunakan await req.json()
-    const rawBody: RegisterInput = await req.json();
-    
-    const email = rawBody.email?.trim().toLowerCase();
-    const password = rawBody.password;
-    const umur = Number(rawBody.umur);
-    const nama = rawBody.nama?.trim();
+    // 1. Parse JSON dari NextRequest dengan aman
+    const rawBody = (await req.json().catch(() => null)) as
+      | Partial<RegisterInput>
+      | null;
 
-    // 2. Validasi kelengkapan kolom
-    if (!email || !password || !nama || isNaN(umur)) {
+    if (!rawBody || typeof rawBody !== 'object') {
       return NextResponse.json(
         {
           success: false,
-          message: 'Kolom email, password, umur, dan nama wajib diisi dengan benar.',
+          message: 'Body request harus berupa JSON yang valid.',
+        },
+        { status: 400 }
+      );
+    }
+
+    const email = typeof rawBody.email === 'string' ? rawBody.email.trim().toLowerCase() : '';
+    const password = typeof rawBody.password === 'string' ? rawBody.password : '';
+    const umur = Number(rawBody.umur);
+    const nama = typeof rawBody.nama === 'string' ? rawBody.nama.trim() : '';
+
+    // 2. Validasi kelengkapan kolom & tipe bilangan bulat untuk umur
+    if (!email || !password || !nama || !Number.isInteger(umur)) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: 'Kolom email, password, umur (bilangan bulat), dan nama wajib diisi dengan benar.',
         },
         { status: 400 }
       );

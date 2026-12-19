@@ -19,10 +19,18 @@ export const SignUp = (): JSX.Element => {
     setStatusMessage(null);
     setIsError(false);
 
-    const parsedUmur = Number(umur);
-    if (isNaN(parsedUmur) || parsedUmur < 17) {
+    const trimmedEmail = email.trim().toLowerCase();
+    const trimmedNama = nama.trim();
+    if (!trimmedEmail || !trimmedNama) {
       setIsError(true);
-      setStatusMessage("Pendaftaran ditolak. Pengguna harus berusia minimal 17 tahun.");
+      setStatusMessage("Email dan nama lengkap wajib diisi.");
+      return;
+    }
+
+    const parsedUmur = Number(umur);
+    if (!Number.isInteger(parsedUmur) || parsedUmur < 17) {
+      setIsError(true);
+      setStatusMessage("Pendaftaran ditolak. Pengguna harus berusia minimal 17 tahun (bilangan bulat).");
       return;
     }
 
@@ -154,6 +162,7 @@ export const SignUp = (): JSX.Element => {
             id="umur"
             type="number"
             min={1}
+            step={1}
             value={umur}
             onChange={(e) => setUmur(e.target.value)}
             placeholder="Minimal 17 tahun..."
