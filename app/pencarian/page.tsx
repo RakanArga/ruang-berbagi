@@ -11,6 +11,10 @@ interface SearchCourseItem {
   paymentMethod: string;
   author: string;
   authorImage?: string | null;
+  averageRating?: number;
+  reviewCount?: number;
+  availableScheduleCount?: number;
+  hasAvailableSchedule?: boolean;
 }
 
 const CATEGORIES = [
@@ -30,6 +34,8 @@ function PencarianContent(): JSX.Element {
 
   const [searchInput, setSearchInput] = useState(initialQuery);
   const [selectedCategory, setSelectedCategory] = useState<string>("Semua");
+  const [availableOnly, setAvailableOnly] = useState(false);
+  const [sortBy, setSortBy] = useState<"newest" | "rating">("newest");
   const [isCategoryOpen, setIsCategoryOpen] = useState(false);
   const [courses, setCourses] = useState<SearchCourseItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -47,6 +53,12 @@ function PencarianContent(): JSX.Element {
         if (selectedCategory && selectedCategory !== "Semua") {
           params.set("kategori", selectedCategory);
         }
+        if (availableOnly) {
+          params.set("availableOnly", "true");
+        }
+        if (sortBy === "rating") {
+          params.set("sort", "rating");
+        }
 
         const queryStr = params.toString();
         const url = queryStr ? `/api/skills?${queryStr}` : "/api/skills";
@@ -61,6 +73,7 @@ function PencarianContent(): JSX.Element {
           return;
         }
 
+        setErrorMessage(null);
         setCourses(Array.isArray(result.data) ? result.data : []);
       } catch {
         if (!cancelled) {
@@ -78,11 +91,12 @@ function PencarianContent(): JSX.Element {
     return () => {
       cancelled = true;
     };
-  }, [initialQuery, selectedCategory]);
+  }, [initialQuery, selectedCategory, availableOnly, sortBy]);
 
   const handleSearchSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const trimmed = searchInput.trim();
+    setIsLoading(true);
     router.push(
       trimmed ? `/pencarian?q=${encodeURIComponent(trimmed)}` : "/pencarian"
     );
@@ -130,7 +144,7 @@ function PencarianContent(): JSX.Element {
               type="text"
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              placeholder="Telusuri Skill..."
+              placeholder="Telusuri Skill atau Nama Mentor..."
               aria-label="Telusuri Skill"
               className="w-full min-w-0 bg-transparent text-xs sm:text-sm text-[#daf6f7] placeholder:italic placeholder:text-[#daf6f7]/80 focus:outline-none"
             />
@@ -138,54 +152,88 @@ function PencarianContent(): JSX.Element {
         </div>
       </header>
 
-      {/* Sub-Header Bar: Counter Hasil (Kiri) & Dropdown Kategori (Kanan) */}
+      {/* Sub-Header Bar: Counter Hasil & Filter/Urutan */}
       <div className="w-full bg-[#84a9ab] px-4 sm:px-5 py-2.5 shrink-0 relative z-20">
-        <div className="max-w-3xl mx-auto flex items-center justify-between gap-2">
+        <div className="max-w-3xl mx-auto flex flex-wrap items-center justify-between gap-2">
           {/* Counter Jumlah Kelas */}
           <p className="text-[#1d5a5f] text-xs sm:text-sm font-normal truncate">
             Menampilkan :{" "}
             <span className="font-bold">{courses.length} Hasil</span>
           </p>
 
-          {/* Dropdown Filter Kategori */}
-          <div className="relative shrink-0">
+          <div className="flex flex-wrap items-center gap-2">
+            {/* Filter Ketersediaan Jadwal */}
             <button
               type="button"
-              onClick={() => setIsCategoryOpen((prev) => !prev)}
-              aria-expanded={isCategoryOpen}
-              className="min-h-[36px] bg-[#1d5a5f] border-2 border-[#1d5a5f] rounded-full px-3.5 sm:px-4 py-1 font-bold text-[#eafaf8] text-xs sm:text-sm flex items-center gap-1.5 whitespace-nowrap active:scale-95 md:hover:bg-[#154549] transition cursor-pointer touch-manipulation"
+              onClick={() => {
+                setIsLoading(true);
+                setAvailableOnly((prev) => !prev);
+              }}
+              aria-pressed={availableOnly}
+              className={`min-h-[36px] border-2 border-[#1d5a5f] rounded-full px-3.5 py-1 font-bold text-xs whitespace-nowrap transition cursor-pointer ${
+                availableOnly
+                  ? "bg-[#1d5a5f] text-[#eafaf8]"
+                  : "bg-[#f4f9f9] text-[#1d5a5f] hover:bg-[#daf6f7]"
+              }`}
             >
-              <span>{isCategoryOpen ? "v" : ">"}</span>
-              <span>
-                {selectedCategory === "Semua" ? "Kategori" : selectedCategory}
-              </span>
+              {availableOnly ? "✓ Jadwal Tersedia" : "Jadwal Tersedia"}
             </button>
 
-            {isCategoryOpen && (
-              <ul
-                role="listbox"
-                className="absolute right-0 mt-1.5 w-48 bg-[#f4f9f9] border-2 border-[#1d5a5f] rounded-2xl shadow-lg py-1.5 z-30 overflow-hidden"
+            {/* Urutkan berdasarkan Rating / Terbaru */}
+            <select
+              aria-label="Urutkan hasil pencarian"
+              value={sortBy}
+              onChange={(e) => {
+                setIsLoading(true);
+                setSortBy(e.target.value as "newest" | "rating");
+              }}
+              className="min-h-[36px] bg-[#f4f9f9] border-2 border-[#1d5a5f] rounded-full px-3 py-1 font-bold text-[#1d5a5f] text-xs cursor-pointer focus:outline-none"
+            >
+              <option value="newest">Terbaru</option>
+              <option value="rating">Rating Tertinggi</option>
+            </select>
+
+            {/* Dropdown Filter Kategori */}
+            <div className="relative shrink-0">
+              <button
+                type="button"
+                onClick={() => setIsCategoryOpen((prev) => !prev)}
+                aria-expanded={isCategoryOpen}
+                className="min-h-[36px] bg-[#1d5a5f] border-2 border-[#1d5a5f] rounded-full px-3.5 sm:px-4 py-1 font-bold text-[#eafaf8] text-xs flex items-center gap-1.5 whitespace-nowrap active:scale-95 md:hover:bg-[#154549] transition cursor-pointer touch-manipulation"
               >
-                {CATEGORIES.map((category) => (
-                  <li key={category}>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSelectedCategory(category);
-                        setIsCategoryOpen(false);
-                      }}
-                      className={`w-full text-left px-4 py-2.5 text-xs sm:text-sm transition cursor-pointer touch-manipulation ${
-                        selectedCategory === category
-                          ? "bg-[#1d5a5f] text-[#eafaf8] font-bold"
-                          : "text-[#1d5a5f] active:bg-[#daf6f7] md:hover:bg-[#daf6f7]"
-                      }`}
-                    >
-                      {category}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
+                <span>{isCategoryOpen ? "v" : ">"}</span>
+                <span>
+                  {selectedCategory === "Semua" ? "Kategori" : selectedCategory}
+                </span>
+              </button>
+
+              {isCategoryOpen && (
+                <ul
+                  role="listbox"
+                  className="absolute right-0 mt-1.5 w-48 bg-[#f4f9f9] border-2 border-[#1d5a5f] rounded-2xl shadow-lg py-1.5 z-30 overflow-hidden"
+                >
+                  {CATEGORIES.map((category) => (
+                    <li key={category}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setIsLoading(true);
+                          setSelectedCategory(category);
+                          setIsCategoryOpen(false);
+                        }}
+                        className={`w-full text-left px-4 py-2.5 text-xs sm:text-sm transition cursor-pointer touch-manipulation ${
+                          selectedCategory === category
+                            ? "bg-[#1d5a5f] text-[#eafaf8] font-bold"
+                            : "text-[#1d5a5f] active:bg-[#daf6f7] md:hover:bg-[#daf6f7]"
+                        }`}
+                      >
+                        {category}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
           </div>
         </div>
       </div>
@@ -224,16 +272,32 @@ function PencarianContent(): JSX.Element {
                 key={course.skillId}
                 className="bg-[#daf6f7] border-2 border-[#1d5a5f] rounded-[20px] p-4 flex flex-col justify-between gap-3.5 shadow-sm"
               >
-                {/* Info Kategori, Judul, Skill ID, Imbalan */}
-                <div className="flex flex-col gap-1 text-[#1d5a5f] min-w-0">
-                  <span className="font-bold text-xs">
-                    [ Kategori : {course.category} ]
-                  </span>
+                {/* Info Kategori, Judul, Rating, & Ketersediaan */}
+                <div className="flex flex-col gap-1.5 text-[#1d5a5f] min-w-0">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-bold text-xs">
+                      [ Kategori : {course.category} ]
+                    </span>
+                    <span
+                      className={`text-[11px] font-bold px-2 py-0.5 rounded-full shrink-0 ${
+                        course.hasAvailableSchedule
+                          ? "bg-emerald-100 text-emerald-800"
+                          : "bg-gray-200 text-gray-700"
+                      }`}
+                    >
+                      {course.hasAvailableSchedule
+                        ? `${course.availableScheduleCount} slot`
+                        : "Penuh / Kosong"}
+                    </span>
+                  </div>
                   <h2 className="text-base font-bold leading-snug break-words">
                     {course.title}
                   </h2>
-                  <span className="text-xs text-[#1d5a5f]/90 truncate">
-                    Skill ID : {course.skillId}
+                  <span className="text-xs text-[#1d5a5f]/90">
+                    Rating:{" "}
+                    {course.reviewCount && course.reviewCount > 0
+                      ? `★ ${course.averageRating}/5 (${course.reviewCount} ulasan)`
+                      : "Belum ada rating"}
                   </span>
                   {course.paymentMethod && (
                     <span className="text-xs text-[#1d5a5f]/90 truncate">

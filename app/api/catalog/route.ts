@@ -13,7 +13,7 @@ export async function GET(request: NextRequest) {
         skills: {
           some: {
             ...(keyword && {
-              nama_skill: { contains: keyword },
+              nama_skill: { contains: keyword, mode: "insensitive" },
             }),
             ...(kategori && {
               kategori: { equals: kategori },
@@ -23,7 +23,6 @@ export async function GET(request: NextRequest) {
       },
       select: {
         id_pengguna: true,
-        email: true,
         profil: {
           select: {
             nama_lengkap: true,
