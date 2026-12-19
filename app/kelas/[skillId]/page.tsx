@@ -199,6 +199,7 @@ function DetailSkillContent(): JSX.Element {
         body: JSON.stringify({
           id_mentor: skill.id_mentor,
           id_jadwal: selectedScheduleId,
+          id_skill: skill.id_skill ?? Number(skill.skillId),
           jenis_imbalan: rewardType,
           detail_imbalan: rewardDetail.trim(),
         }),

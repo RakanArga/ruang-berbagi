@@ -66,6 +66,7 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
               select: { id_jadwal: true },
             },
             pesanan_mentor: {
+              where: { id_skill: null },
               select: {
                 sesi: {
                   select: {
@@ -78,14 +79,29 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
             },
           },
         },
+        pemesanan: {
+          select: {
+            sesi: {
+              select: {
+                ulasan: {
+                  select: { rating: true },
+                },
+              },
+            },
+          },
+        },
       },
       orderBy: { id_skill: 'desc' },
     });
 
     const mapped = skills.map((skill) => {
-      const ratings = (skill.mentor?.pesanan_mentor ?? [])
+      const skillRatings = (skill.pemesanan ?? [])
         .map((p) => p.sesi?.ulasan?.rating)
         .filter((r): r is number => typeof r === 'number');
+      const legacyMentorRatings = (skill.mentor?.pesanan_mentor ?? [])
+        .map((p) => p.sesi?.ulasan?.rating)
+        .filter((r): r is number => typeof r === 'number');
+      const ratings = [...skillRatings, ...legacyMentorRatings];
       const reviewCount = ratings.length;
       const averageRatingNum =
         reviewCount > 0

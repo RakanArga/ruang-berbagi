@@ -37,6 +37,11 @@ interface ApiRequestItem {
     email: string;
     profil?: { nama_lengkap: string } | null;
   };
+  skill?: {
+    id_skill: number;
+    nama_skill: string;
+    kategori: string;
+  } | null;
   sesi?: {
     id_sesi: number;
     status_sesi: string;
@@ -165,8 +170,8 @@ export const Dashboard = (): JSX.Element => {
               const mentorName =
                 r.mentor?.profil?.nama_lengkap || r.mentor?.email || "Mentor";
               return {
-                category: "Sesi Selesai",
-                title: `Mentoring bersama ${mentorName}`,
+                category: r.skill?.kategori || "Sesi Selesai",
+                title: r.skill?.nama_skill || `Mentoring bersama ${mentorName}`,
                 skillId: `SES-${r.sesi!.id_sesi}`,
                 sessionId: r.sesi!.id_sesi,
                 actionLabel: "Rating Kelas",
