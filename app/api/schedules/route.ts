@@ -13,7 +13,7 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
     let targetUserId: number;
     if (mentorIdParam) {
       targetUserId = Number(mentorIdParam);
-      if (Number.isNaN(targetUserId)) {
+      if (!Number.isInteger(targetUserId) || targetUserId <= 0) {
         return NextResponse.json(
           { success: false, message: 'ID mentor tidak valid.' },
           { status: 400 }
@@ -63,7 +63,13 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       );
     }
 
-    const body = await req.json();
+    const body = await req.json().catch(() => null);
+    if (!body || typeof body !== 'object') {
+      return NextResponse.json(
+        { success: false, message: 'Body request harus berupa JSON yang valid.' },
+        { status: 400 }
+      );
+    }
     // Format ekspektasi: tanggal: "2026-12-15", waktu_mulai: "09:00", waktu_selesai: "11:00"
     // atau ISO DateTime penuh: "2026-12-15T09:00:00.000Z"
     const { tanggal, waktu_mulai, waktu_selesai, status_tersedia } = body;
