@@ -58,11 +58,52 @@ export async function PUT(req: NextRequest): Promise<NextResponse> {
       return unauthorizedResponse();
     }
 
-    const body = await req.json();
-    const nama_lengkap = body.nama_lengkap?.trim();
-    const foto = body.foto;
-    const bio = body.bio;
-    const skillIds: number[] | undefined = body.skillIds;
+    const body = await req.json().catch(() => null);
+    if (!body || typeof body !== 'object') {
+      return NextResponse.json(
+        { success: false, message: 'Body request harus berupa JSON yang valid.' },
+        { status: 400 }
+      );
+    }
+
+    const nama_lengkap =
+      typeof body.nama_lengkap === 'string' ? body.nama_lengkap.trim() : '';
+    const foto =
+      body.foto === undefined
+        ? undefined
+        : body.foto === null || typeof body.foto === 'string'
+        ? body.foto
+        : undefined;
+    const bio = typeof body.bio === 'string' ? body.bio : undefined;
+
+    if (
+      body.foto !== undefined &&
+      body.foto !== null &&
+      typeof body.foto !== 'string'
+    ) {
+      return NextResponse.json(
+        { success: false, message: 'Format foto profil tidak valid.' },
+        { status: 400 }
+      );
+    }
+
+    let skillIds: number[] | undefined;
+    if (body.skillIds !== undefined) {
+      if (!Array.isArray(body.skillIds)) {
+        return NextResponse.json(
+          { success: false, message: 'skillIds harus berupa array angka.' },
+          { status: 400 }
+        );
+      }
+      const parsedIds = body.skillIds.map((id: unknown) => Number(id));
+      if (parsedIds.some((id: number) => !Number.isInteger(id) || id <= 0)) {
+        return NextResponse.json(
+          { success: false, message: 'Semua ID skill harus berupa bilangan bulat positif.' },
+          { status: 400 }
+        );
+      }
+      skillIds = parsedIds;
+    }
 
     // Validasi nama lengkap tidak boleh kosong
     if (!nama_lengkap) {
