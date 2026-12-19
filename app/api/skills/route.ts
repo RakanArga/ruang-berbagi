@@ -2,13 +2,15 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getAuthenticatedUser, unauthorizedResponse } from '@/lib/auth';
 
-// GET /api/skills — Mengambil daftar kelas/skill (mendukung ?mine=true, ?q=, ?kategori=)
+// GET /api/skills — Mengambil daftar kelas/skill (mendukung ?mine=true, ?q=, ?kategori=, ?availableOnly=true, ?sort=rating)
 export async function GET(req: NextRequest): Promise<NextResponse> {
   try {
     const { searchParams } = new URL(req.url);
     const mine = searchParams.get('mine') === 'true';
     const keyword = searchParams.get('q')?.trim() || '';
     const kategori = searchParams.get('kategori')?.trim() || '';
+    const availableOnly = searchParams.get('availableOnly') === 'true';
+    const sort = searchParams.get('sort')?.trim() || 'newest';
 
     let mentorFilterId: number | undefined;
     if (mine) {
@@ -25,21 +27,53 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
           ? { id_mentor: mentorFilterId }
           : { status: 'PUBLISHED' }),
         ...(keyword && {
-          nama_skill: { contains: keyword, mode: 'insensitive' },
+          OR: [
+            { nama_skill: { contains: keyword, mode: 'insensitive' } },
+            { kategori: { contains: keyword, mode: 'insensitive' } },
+            {
+              mentor: {
+                profil: {
+                  nama_lengkap: { contains: keyword, mode: 'insensitive' },
+                },
+              },
+            },
+          ],
         }),
-        ...(kategori && kategori !== 'Semua' && {
-          kategori: { equals: kategori },
+        ...(kategori &&
+          kategori !== 'Semua' && {
+            kategori: { equals: kategori },
+          }),
+        ...(availableOnly && {
+          mentor: {
+            jadwal: {
+              some: { status_tersedia: true },
+            },
+          },
         }),
       },
       include: {
         mentor: {
           select: {
             id_pengguna: true,
-            email: true,
             profil: {
               select: {
                 nama_lengkap: true,
                 foto: true,
+              },
+            },
+            jadwal: {
+              where: { status_tersedia: true },
+              select: { id_jadwal: true },
+            },
+            pesanan_mentor: {
+              select: {
+                sesi: {
+                  select: {
+                    ulasan: {
+                      select: { rating: true },
+                    },
+                  },
+                },
               },
             },
           },
@@ -48,22 +82,46 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
       orderBy: { id_skill: 'desc' },
     });
 
-    const mapped = skills.map((skill) => ({
-      skillId: String(skill.id_skill),
-      id_skill: skill.id_skill,
-      title: skill.nama_skill,
-      category: skill.kategori,
-      description: skill.deskripsi ?? '',
-      terms: skill.syarat ?? [],
-      paymentMethod: skill.metode_pembayaran ?? '',
-      status: skill.status,
-      id_mentor: skill.id_mentor,
-      author:
-        skill.mentor?.profil?.nama_lengkap ||
-        skill.mentor?.email ||
-        'Mentor Ruang Berbagi',
-      authorImage: skill.mentor?.profil?.foto || null,
-    }));
+    const mapped = skills.map((skill) => {
+      const ratings = (skill.mentor?.pesanan_mentor ?? [])
+        .map((p) => p.sesi?.ulasan?.rating)
+        .filter((r): r is number => typeof r === 'number');
+      const reviewCount = ratings.length;
+      const averageRatingNum =
+        reviewCount > 0
+          ? Number(
+              (ratings.reduce((sum, r) => sum + r, 0) / reviewCount).toFixed(1)
+            )
+          : 0;
+      const availableScheduleCount = skill.mentor?.jadwal?.length ?? 0;
+
+      return {
+        skillId: String(skill.id_skill),
+        id_skill: skill.id_skill,
+        title: skill.nama_skill,
+        category: skill.kategori,
+        description: skill.deskripsi ?? '',
+        terms: skill.syarat ?? [],
+        paymentMethod: skill.metode_pembayaran ?? '',
+        status: skill.status,
+        id_mentor: skill.id_mentor,
+        author: skill.mentor?.profil?.nama_lengkap || 'Mentor Ruang Berbagi',
+        authorImage: skill.mentor?.profil?.foto || null,
+        averageRating: averageRatingNum,
+        reviewCount,
+        availableScheduleCount,
+        hasAvailableSchedule: availableScheduleCount > 0,
+      };
+    });
+
+    if (sort === 'rating') {
+      mapped.sort((a, b) => {
+        if (b.averageRating !== a.averageRating) {
+          return b.averageRating - a.averageRating;
+        }
+        return b.reviewCount - a.reviewCount;
+      });
+    }
 
     return NextResponse.json(
       {
