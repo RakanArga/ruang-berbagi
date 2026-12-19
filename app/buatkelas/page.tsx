@@ -151,7 +151,7 @@ export const BuatKelas = (): JSX.Element => {
               className="p-1.5 min-w-[36px] min-h-[36px] flex items-center justify-center active:scale-95 md:hover:opacity-80 transition cursor-pointer shrink-0 touch-manipulation"
             >
               <img
-                src="/trash2.svg"
+                src="/Trash2.svg"
                 alt="Hapus Kelas"
                 className="w-5 h-5 sm:w-6 sm:h-6 object-contain pointer-events-none"
               />
@@ -297,7 +297,7 @@ export const BuatKelas = (): JSX.Element => {
                   className="p-1.5 min-w-[36px] min-h-[36px] flex items-center justify-center active:scale-95 md:hover:opacity-75 transition cursor-pointer shrink-0 touch-manipulation"
                 >
                   <img
-                    src="/plus.svg"
+                    src="/Plus.svg"
                     alt="Tambah"
                     className="w-5 h-5 object-contain pointer-events-none"
                   />
@@ -310,7 +310,7 @@ export const BuatKelas = (): JSX.Element => {
                   className="p-1.5 min-w-[36px] min-h-[36px] flex items-center justify-center active:scale-95 md:hover:opacity-75 transition cursor-pointer shrink-0 touch-manipulation"
                 >
                   <img
-                    src="/trash.svg"
+                    src="/Trash.svg"
                     alt="Hapus"
                     className="w-5 h-5 object-contain pointer-events-none"
                   />

@@ -12,14 +12,14 @@ type RouteContext = {
 
 // GET /api/skills/[skillId] — Mengambil detail kelas beserta ulasan mentor
 export async function GET(
-  _req: NextRequest,
+  req: NextRequest,
   context: RouteContext
 ): Promise<NextResponse> {
   try {
     const { skillId } = await context.params;
     const idSkill = Number(skillId);
 
-    if (Number.isNaN(idSkill)) {
+    if (!Number.isInteger(idSkill) || idSkill <= 0) {
       return NextResponse.json(
         { success: false, message: 'ID kelas tidak valid.' },
         { status: 400 }
@@ -32,7 +32,6 @@ export async function GET(
         mentor: {
           select: {
             id_pengguna: true,
-            email: true,
             profil: {
               select: {
                 nama_lengkap: true,
@@ -49,6 +48,13 @@ export async function GET(
         { success: false, message: 'Kelas tidak ditemukan.' },
         { status: 404 }
       );
+    }
+
+    if (skill.status === 'DRAFT') {
+      const userSession = await getAuthenticatedUser(req);
+      if (!userSession || skill.id_mentor !== userSession.id_pengguna) {
+        return forbiddenResponse('Draf kelas ini bersifat privat.');
+      }
     }
 
     // Ambil ulasan untuk mentor pemilik kelas jika tersedia
@@ -68,7 +74,6 @@ export async function GET(
                   include: {
                     mentee: {
                       select: {
-                        email: true,
                         profil: { select: { nama_lengkap: true } },
                       },
                     },
@@ -83,9 +88,7 @@ export async function GET(
 
     const reviews = rawReviews.map((rev) => ({
       id: String(rev.id_ulasan),
-      reviewer:
-        rev.sesi.pemesanan.mentee.profil?.nama_lengkap ||
-        rev.sesi.pemesanan.mentee.email,
+      reviewer: rev.sesi.pemesanan.mentee.profil?.nama_lengkap || 'Mentee',
       rating: rev.rating,
       comment: rev.komentar,
       date: 'Sesi Selesai',
@@ -107,9 +110,7 @@ export async function GET(
           category: skill.kategori,
           title: skill.nama_skill,
           author:
-            skill.mentor?.profil?.nama_lengkap ||
-            skill.mentor?.email ||
-            'Mentor Ruang Berbagi',
+            skill.mentor?.profil?.nama_lengkap || 'Mentor Ruang Berbagi',
           authorImage: skill.mentor?.profil?.foto || null,
           averageRating: avg ? `${avg}/5` : 'Belum ada rating',
           description: skill.deskripsi ?? '',
@@ -145,7 +146,7 @@ export async function PUT(
     const { skillId } = await context.params;
     const idSkill = Number(skillId);
 
-    if (Number.isNaN(idSkill)) {
+    if (!Number.isInteger(idSkill) || idSkill <= 0) {
       return NextResponse.json(
         { success: false, message: 'ID kelas tidak valid.' },
         { status: 400 }
@@ -167,7 +168,13 @@ export async function PUT(
       return forbiddenResponse('Anda tidak memiliki izin mengubah kelas ini.');
     }
 
-    const body = await req.json();
+    const body = await req.json().catch(() => null);
+    if (!body || typeof body !== 'object') {
+      return NextResponse.json(
+        { success: false, message: 'Body request harus berupa JSON yang valid.' },
+        { status: 400 }
+      );
+    }
     const title = String(body.title ?? body.nama_skill ?? '').trim();
     const category = String(body.category ?? body.kategori ?? 'Umum').trim() || 'Umum';
     const description = String(body.description ?? body.deskripsi ?? '').trim();
@@ -259,10 +266,10 @@ export async function DELETE(
       return unauthorizedResponse();
     }
 
-    const { skillId } = await context.params;
-    const idSkill = Number(skillId);
+    const { skillId: deleteSkillId } = await context.params;
+    const idSkillToDelete = Number(deleteSkillId);
 
-    if (Number.isNaN(idSkill)) {
+    if (!Number.isInteger(idSkillToDelete) || idSkillToDelete <= 0) {
       return NextResponse.json(
         { success: false, message: 'ID kelas tidak valid.' },
         { status: 400 }
@@ -270,7 +277,7 @@ export async function DELETE(
     }
 
     const existing = await prisma.skill.findUnique({
-      where: { id_skill: idSkill },
+      where: { id_skill: idSkillToDelete },
     });
 
     if (!existing) {
@@ -285,7 +292,7 @@ export async function DELETE(
     }
 
     await prisma.skill.delete({
-      where: { id_skill: idSkill },
+      where: { id_skill: idSkillToDelete },
     });
 
     return NextResponse.json(

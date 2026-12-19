@@ -1,5 +1,5 @@
 "use client";
-import { JSX, useEffect, useState } from "react";
+import { JSX, Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 
@@ -12,7 +12,7 @@ const CATEGORIES = [
   "Musik",
 ];
 
-export default function EditKelasPage(): JSX.Element {
+function EditKelasContent(): JSX.Element {
   const router = useRouter();
   const params = useParams();
   const rawSkillId = Array.isArray(params?.skillId)
@@ -206,7 +206,7 @@ export default function EditKelasPage(): JSX.Element {
               className="p-1.5 min-w-[36px] min-h-[36px] flex items-center justify-center active:scale-95 md:hover:opacity-80 transition cursor-pointer shrink-0 touch-manipulation"
             >
               <img
-                src="/trash2.svg"
+                src="/Trash2.svg"
                 alt="Hapus Kelas"
                 className="w-5 h-5 sm:w-6 sm:h-6 object-contain pointer-events-none"
               />
@@ -356,7 +356,7 @@ export default function EditKelasPage(): JSX.Element {
                   className="p-1.5 min-w-[36px] min-h-[36px] flex items-center justify-center active:scale-95 md:hover:opacity-75 transition cursor-pointer shrink-0 touch-manipulation"
                 >
                   <img
-                    src="/plus.svg"
+                    src="/Plus.svg"
                     alt="Tambah"
                     className="w-5 h-5 object-contain pointer-events-none"
                   />
@@ -369,7 +369,7 @@ export default function EditKelasPage(): JSX.Element {
                   className="p-1.5 min-w-[36px] min-h-[36px] flex items-center justify-center active:scale-95 md:hover:opacity-75 transition cursor-pointer shrink-0 touch-manipulation"
                 >
                   <img
-                    src="/trash.svg"
+                    src="/Trash.svg"
                     alt="Hapus"
                     className="w-5 h-5 object-contain pointer-events-none"
                   />
@@ -418,5 +418,19 @@ export default function EditKelasPage(): JSX.Element {
         </label>
       </section>
     </main>
+  );
+}
+
+export default function EditKelasPage(): JSX.Element {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-[#f4f9f9] flex items-center justify-center text-[#1d5a5f] font-bold">
+          Memuat editor kelas...
+        </div>
+      }
+    >
+      <EditKelasContent />
+    </Suspense>
   );
 }

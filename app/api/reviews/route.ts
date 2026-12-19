@@ -48,13 +48,26 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
     const sessionIdParam = searchParams.get('sessionId');
     const mentorIdParam = searchParams.get('mentorId');
 
+    const sessionId = sessionIdParam ? Number(sessionIdParam) : undefined;
+    const mentorId = mentorIdParam ? Number(mentorIdParam) : undefined;
+
+    if (
+      (sessionId !== undefined && (!Number.isInteger(sessionId) || sessionId <= 0)) ||
+      (mentorId !== undefined && (!Number.isInteger(mentorId) || mentorId <= 0))
+    ) {
+      return NextResponse.json(
+        { success: false, message: 'Parameter sessionId atau mentorId tidak valid.' },
+        { status: 400 }
+      );
+    }
+
     const reviews = await prisma.ulasan.findMany({
       where: {
-        ...(sessionIdParam && { id_sesi: Number(sessionIdParam) }),
-        ...(mentorIdParam && {
+        ...(sessionId !== undefined && { id_sesi: sessionId }),
+        ...(mentorId !== undefined && {
           sesi: {
             pemesanan: {
-              id_mentor: Number(mentorIdParam),
+              id_mentor: mentorId,
             },
           },
         }),
@@ -67,14 +80,12 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
                 mentee: {
                   select: {
                     id_pengguna: true,
-                    email: true,
                     profil: { select: { nama_lengkap: true } },
                   },
                 },
                 mentor: {
                   select: {
                     id_pengguna: true,
-                    email: true,
                     profil: { select: { nama_lengkap: true } },
                   },
                 },
