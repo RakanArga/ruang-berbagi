@@ -41,22 +41,28 @@ function containsProfanity(text: string): boolean {
   });
 }
 
-// GET /api/reviews — Mengambil daftar ulasan (filter opsional ?sessionId= atau ?mentorId=)
+// GET /api/reviews — Mengambil daftar ulasan (filter opsional ?sessionId=, ?mentorId=, ?skillId=)
 export async function GET(req: NextRequest): Promise<NextResponse> {
   try {
     const { searchParams } = new URL(req.url);
     const sessionIdParam = searchParams.get('sessionId');
     const mentorIdParam = searchParams.get('mentorId');
+    const skillIdParam = searchParams.get('skillId');
 
     const sessionId = sessionIdParam ? Number(sessionIdParam) : undefined;
     const mentorId = mentorIdParam ? Number(mentorIdParam) : undefined;
+    const skillId = skillIdParam ? Number(skillIdParam) : undefined;
 
     if (
       (sessionId !== undefined && (!Number.isInteger(sessionId) || sessionId <= 0)) ||
-      (mentorId !== undefined && (!Number.isInteger(mentorId) || mentorId <= 0))
+      (mentorId !== undefined && (!Number.isInteger(mentorId) || mentorId <= 0)) ||
+      (skillId !== undefined && (!Number.isInteger(skillId) || skillId <= 0))
     ) {
       return NextResponse.json(
-        { success: false, message: 'Parameter sessionId atau mentorId tidak valid.' },
+        {
+          success: false,
+          message: 'Parameter sessionId, mentorId, atau skillId tidak valid.',
+        },
         { status: 400 }
       );
     }
@@ -64,10 +70,11 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
     const reviews = await prisma.ulasan.findMany({
       where: {
         ...(sessionId !== undefined && { id_sesi: sessionId }),
-        ...(mentorId !== undefined && {
+        ...((mentorId !== undefined || skillId !== undefined) && {
           sesi: {
             pemesanan: {
-              id_mentor: mentorId,
+              ...(mentorId !== undefined && { id_mentor: mentorId }),
+              ...(skillId !== undefined && { id_skill: skillId }),
             },
           },
         }),

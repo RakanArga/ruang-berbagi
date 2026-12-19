@@ -37,6 +37,13 @@ export async function GET(request: NextRequest) {
           },
         },
         jadwal: true,
+        skill: {
+          select: {
+            id_skill: true,
+            nama_skill: true,
+            kategori: true,
+          },
+        },
         sesi: {
           include: {
             invoice: true,
@@ -84,7 +91,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const { id_mentee, id_mentor, id_jadwal, jenis_imbalan, detail_imbalan } = body;
+    const { id_mentee, id_mentor, id_jadwal, id_skill, jenis_imbalan, detail_imbalan } = body;
 
     if (
       id_mentee !== undefined &&
@@ -98,6 +105,10 @@ export async function POST(request: NextRequest) {
     const idMentee = userSession.id_pengguna;
     const mentorId = Number(id_mentor);
     const jadwalId = Number(id_jadwal);
+    const skillId =
+      id_skill !== undefined && id_skill !== null && id_skill !== ""
+        ? Number(id_skill)
+        : null;
     const normalizedRewardType = String(jenis_imbalan ?? "").trim().toLowerCase();
     const trimmedDetail = String(detail_imbalan ?? "").trim();
 
@@ -106,6 +117,7 @@ export async function POST(request: NextRequest) {
       mentorId <= 0 ||
       !Number.isInteger(jadwalId) ||
       jadwalId <= 0 ||
+      (skillId !== null && (!Number.isInteger(skillId) || skillId <= 0)) ||
       !normalizedRewardType ||
       !trimmedDetail
     ) {
@@ -157,11 +169,25 @@ export async function POST(request: NextRequest) {
         throw new Error("JADWAL_BENTROK");
       }
 
+      if (skillId !== null) {
+        const skillRecord = await tx.skill.findUnique({
+          where: { id_skill: skillId },
+          select: { id_skill: true, id_mentor: true },
+        });
+        if (
+          !skillRecord ||
+          (skillRecord.id_mentor !== null && skillRecord.id_mentor !== mentorId)
+        ) {
+          throw new Error("SKILL_TIDAK_DITEMUKAN");
+        }
+      }
+
       const pesananBaru = await tx.pemesanan.create({
         data: {
           id_mentee: idMentee,
           id_mentor: mentorId,
           id_jadwal: jadwalId,
+          id_skill: skillId,
           jenis_imbalan: normalizedRewardType,
           detail_imbalan: trimmedDetail,
           status: "Menunggu",
@@ -187,6 +213,12 @@ export async function POST(request: NextRequest) {
     );
   } catch (error) {
     if (error instanceof Error) {
+      if (error.message === "SKILL_TIDAK_DITEMUKAN") {
+        return NextResponse.json(
+          { success: false, message: "Kelas/skill mentor tidak ditemukan" },
+          { status: 404 }
+        );
+      }
       if (error.message === "JADWAL_TIDAK_DITEMUKAN") {
         return NextResponse.json(
           { success: false, message: "Jadwal mentor tidak ditemukan" },

@@ -57,34 +57,37 @@ export async function GET(
       }
     }
 
-    // Ambil ulasan untuk mentor pemilik kelas jika tersedia
-    const rawReviews = skill.id_mentor
-      ? await prisma.ulasan.findMany({
-          where: {
-            sesi: {
-              pemesanan: {
-                id_mentor: skill.id_mentor,
-              },
-            },
-          },
+    // Ambil ulasan spesifik untuk kelas ini (atau ulasan lama mentor yang belum terikat ke id_skill)
+    const rawReviews = await prisma.ulasan.findMany({
+      where: {
+        sesi: {
+          pemesanan: skill.id_mentor
+            ? {
+                OR: [
+                  { id_skill: idSkill },
+                  { id_skill: null, id_mentor: skill.id_mentor },
+                ],
+              }
+            : { id_skill: idSkill },
+        },
+      },
+      include: {
+        sesi: {
           include: {
-            sesi: {
+            pemesanan: {
               include: {
-                pemesanan: {
-                  include: {
-                    mentee: {
-                      select: {
-                        profil: { select: { nama_lengkap: true } },
-                      },
-                    },
+                mentee: {
+                  select: {
+                    profil: { select: { nama_lengkap: true } },
                   },
                 },
               },
             },
           },
-          orderBy: { id_ulasan: 'desc' },
-        })
-      : [];
+        },
+      },
+      orderBy: { id_ulasan: 'desc' },
+    });
 
     const reviews = rawReviews.map((rev) => ({
       id: String(rev.id_ulasan),

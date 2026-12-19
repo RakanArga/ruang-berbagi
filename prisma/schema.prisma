@@ -56,8 +56,9 @@ model Skill {
   syarat            String[]   @default([])
   metode_pembayaran String     @default("")
   status            String     @default("PUBLISHED")
-  mentor            Pengguna?  @relation("MentorSkills", fields: [id_mentor], references: [id_pengguna], onDelete: Cascade)
+  mentor            Pengguna?   @relation("MentorSkills", fields: [id_mentor], references: [id_pengguna], onDelete: Cascade)
   pengguna          Pengguna[]
+  pemesanan         Pemesanan[]
 }
 
 // 5. Tabel Jadwal
@@ -78,12 +79,14 @@ model Pemesanan {
   id_mentee      Int
   id_mentor      Int
   id_jadwal      Int
+  id_skill       Int?
   jenis_imbalan  String
   detail_imbalan String   @db.Text
   status         String   @default("Menunggu")
   mentee         Pengguna @relation("MenteePemesanan", fields: [id_mentee], references: [id_pengguna])
   mentor         Pengguna @relation("MentorPemesanan", fields: [id_mentor], references: [id_pengguna])
   jadwal         Jadwal   @relation(fields: [id_jadwal], references: [id_jadwal])
+  skill          Skill?   @relation(fields: [id_skill], references: [id_skill], onDelete: SetNull)
   sesi           Sesi?
 }
 
