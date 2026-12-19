@@ -40,6 +40,7 @@ interface ApiRequestItem {
   sesi?: {
     id_sesi: number;
     status_sesi: string;
+    ulasan?: { id_ulasan: number; rating: number } | null;
   } | null;
 }
 
@@ -156,6 +157,7 @@ export const Dashboard = (): JSX.Element => {
             (r) =>
               (r.status === "Selesai" || r.status === "Completed") &&
               r.sesi?.id_sesi &&
+              !r.sesi?.ulasan &&
               (currentUserId === null || r.id_mentee === currentUserId)
           );
           setCompletedClasses(

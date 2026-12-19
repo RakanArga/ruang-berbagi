@@ -122,21 +122,28 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       return unauthorizedResponse();
     }
 
-    const body = await req.json();
+    const body = await req.json().catch(() => null);
+    if (!body || typeof body !== 'object') {
+      return NextResponse.json(
+        { success: false, message: 'Body request harus berupa JSON yang valid.' },
+        { status: 400 }
+      );
+    }
+
     const idSesi = Number(body.id_sesi ?? body.sessionId);
     const rating = Number(body.rating);
     const komentar = String(body.komentar ?? body.comment ?? '').trim();
 
-    if (Number.isNaN(idSesi) || idSesi <= 0) {
+    if (!Number.isInteger(idSesi) || idSesi <= 0) {
       return NextResponse.json(
         { success: false, message: 'ID sesi tidak valid.' },
         { status: 400 }
       );
     }
 
-    if (Number.isNaN(rating) || rating < 1 || rating > 5) {
+    if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
       return NextResponse.json(
-        { success: false, message: 'Rating wajib bernilai antara 1 sampai 5.' },
+        { success: false, message: 'Rating wajib berupa bilangan bulat antara 1 sampai 5.' },
         { status: 400 }
       );
     }

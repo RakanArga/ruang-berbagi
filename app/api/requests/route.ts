@@ -40,6 +40,12 @@ export async function GET(request: NextRequest) {
         sesi: {
           include: {
             invoice: true,
+            ulasan: {
+              select: {
+                id_ulasan: true,
+                rating: true,
+              },
+            },
           },
         },
       },
