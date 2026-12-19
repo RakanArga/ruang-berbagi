@@ -113,9 +113,20 @@ export async function PATCH(
 
     const hasil = await prisma.$transaction(
       async (tx: Prisma.TransactionClient) => {
-        const updatedBooking = await tx.pemesanan.update({
-          where: { id_pemesanan: idPemesanan },
+        const claimed = await tx.pemesanan.updateMany({
+          where: {
+            id_pemesanan: idPemesanan,
+            status: { in: ['Menunggu', 'Pending'] },
+          },
           data: { status: targetStatus },
+        });
+
+        if (claimed.count === 0) {
+          throw new Error('STATUS_SUDAH_BERUBAH');
+        }
+
+        const updatedBooking = await tx.pemesanan.findUnique({
+          where: { id_pemesanan: idPemesanan },
         });
 
         let createdSession = existing.sesi;
@@ -167,6 +178,15 @@ export async function PATCH(
       { status: 200 }
     );
   } catch (error) {
+    if (error instanceof Error && error.message === 'STATUS_SUDAH_BERUBAH') {
+      return NextResponse.json(
+        {
+          success: false,
+          message: 'Status pemesanan sudah berubah dan tidak dapat dimodifikasi lagi.',
+        },
+        { status: 409 }
+      );
+    }
     console.error('[PATCH /api/requests/[id] Error]:', error);
     return NextResponse.json(
       { success: false, message: 'Gagal memperbarui status pemesanan.' },

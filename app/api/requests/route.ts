@@ -40,6 +40,12 @@ export async function GET(request: NextRequest) {
         sesi: {
           include: {
             invoice: true,
+            ulasan: {
+              select: {
+                id_ulasan: true,
+                rating: true,
+              },
+            },
           },
         },
       },
@@ -70,7 +76,14 @@ export async function POST(request: NextRequest) {
       return unauthorizedResponse();
     }
 
-    const body = await request.json();
+    const body = await request.json().catch(() => null);
+    if (!body || typeof body !== "object") {
+      return NextResponse.json(
+        { success: false, message: "Body request harus berupa JSON yang valid" },
+        { status: 400 }
+      );
+    }
+
     const { id_mentee, id_mentor, id_jadwal, jenis_imbalan, detail_imbalan } = body;
 
     if (
@@ -83,15 +96,36 @@ export async function POST(request: NextRequest) {
     }
 
     const idMentee = userSession.id_pengguna;
+    const mentorId = Number(id_mentor);
+    const jadwalId = Number(id_jadwal);
+    const normalizedRewardType = String(jenis_imbalan ?? "").trim().toLowerCase();
+    const trimmedDetail = String(detail_imbalan ?? "").trim();
 
-    if (!id_mentor || !id_jadwal || !jenis_imbalan || !detail_imbalan) {
+    if (
+      !Number.isInteger(mentorId) ||
+      mentorId <= 0 ||
+      !Number.isInteger(jadwalId) ||
+      jadwalId <= 0 ||
+      !normalizedRewardType ||
+      !trimmedDetail
+    ) {
       return NextResponse.json(
-        { success: false, message: "Semua field pemesanan wajib diisi" },
+        { success: false, message: "Semua field pemesanan wajib diisi dengan valid" },
         { status: 400 }
       );
     }
 
-    if (idMentee === Number(id_mentor)) {
+    if (!["money", "service", "skill_swap"].includes(normalizedRewardType)) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: 'Jenis imbalan tidak valid. Gunakan "money", "service", atau "skill_swap".',
+        },
+        { status: 400 }
+      );
+    }
+
+    if (idMentee === mentorId) {
       return NextResponse.json(
         { success: false, message: "Tidak dapat memesan jadwal milik sendiri" },
         { status: 400 }
@@ -101,10 +135,10 @@ export async function POST(request: NextRequest) {
     // Transaksi atomik untuk mencegah bentrok jadwal (race condition)
     const hasilTransaksi = await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
       const jadwal = await tx.jadwal.findUnique({
-        where: { id_jadwal: Number(id_jadwal) },
+        where: { id_jadwal: jadwalId },
       });
 
-      if (!jadwal || jadwal.id_pengguna !== Number(id_mentor)) {
+      if (!jadwal || jadwal.id_pengguna !== mentorId) {
         throw new Error("JADWAL_TIDAK_DITEMUKAN");
       }
 
@@ -114,7 +148,7 @@ export async function POST(request: NextRequest) {
 
       const bentrokAktif = await tx.pemesanan.findFirst({
         where: {
-          id_jadwal: Number(id_jadwal),
+          id_jadwal: jadwalId,
           status: { in: ["Menunggu", "Disetujui"] },
         },
       });
@@ -126,17 +160,17 @@ export async function POST(request: NextRequest) {
       const pesananBaru = await tx.pemesanan.create({
         data: {
           id_mentee: idMentee,
-          id_mentor: Number(id_mentor),
-          id_jadwal: Number(id_jadwal),
-          jenis_imbalan: String(jenis_imbalan),
-          detail_imbalan: String(detail_imbalan),
+          id_mentor: mentorId,
+          id_jadwal: jadwalId,
+          jenis_imbalan: normalizedRewardType,
+          detail_imbalan: trimmedDetail,
           status: "Menunggu",
         },
       });
 
       // Kunci slot jadwal agar tidak bisa dipesan pengguna lain
       await tx.jadwal.update({
-        where: { id_jadwal: Number(id_jadwal) },
+        where: { id_jadwal: jadwalId },
         data: { status_tersedia: false },
       });
 
