@@ -144,24 +144,34 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Transaksi atomik untuk mencegah bentrok jadwal (race condition)
+    // Transaksi atomik dengan row-level lock untuk mencegah bentrok jadwal (race condition)
     const hasilTransaksi = await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
-      const jadwal = await tx.jadwal.findUnique({
-        where: { id_jadwal: jadwalId },
+      // 1. Kunci slot jadwal secara atomik terlebih dahulu (hanya berhasil jika masih tersedia)
+      const claimed = await tx.jadwal.updateMany({
+        where: {
+          id_jadwal: jadwalId,
+          id_pengguna: mentorId,
+          status_tersedia: true,
+        },
+        data: { status_tersedia: false },
       });
 
-      if (!jadwal || jadwal.id_pengguna !== mentorId) {
-        throw new Error("JADWAL_TIDAK_DITEMUKAN");
-      }
-
-      if (!jadwal.status_tersedia) {
+      if (claimed.count === 0) {
+        const jadwal = await tx.jadwal.findUnique({
+          where: { id_jadwal: jadwalId },
+          select: { id_jadwal: true, id_pengguna: true },
+        });
+        if (!jadwal || jadwal.id_pengguna !== mentorId) {
+          throw new Error("JADWAL_TIDAK_DITEMUKAN");
+        }
         throw new Error("JADWAL_BENTROK");
       }
 
+      // 2. Double-check tidak ada pemesanan aktif lain pada slot tersebut
       const bentrokAktif = await tx.pemesanan.findFirst({
         where: {
           id_jadwal: jadwalId,
-          status: { in: ["Menunggu", "Disetujui"] },
+          status: { in: ["Menunggu", "Pending", "Disetujui", "Active"] },
         },
       });
 
@@ -192,12 +202,6 @@ export async function POST(request: NextRequest) {
           detail_imbalan: trimmedDetail,
           status: "Menunggu",
         },
-      });
-
-      // Kunci slot jadwal agar tidak bisa dipesan pengguna lain
-      await tx.jadwal.update({
-        where: { id_jadwal: jadwalId },
-        data: { status_tersedia: false },
       });
 
       return pesananBaru;

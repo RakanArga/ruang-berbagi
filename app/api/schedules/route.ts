@@ -30,7 +30,14 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
     const schedules = await prisma.jadwal.findMany({
       where: {
         id_pengguna: targetUserId,
-        ...(availableOnly && { status_tersedia: true }),
+        ...(availableOnly && {
+          status_tersedia: true,
+          pemesanan: {
+            none: {
+              status: { in: ['Menunggu', 'Pending', 'Disetujui', 'Active'] },
+            },
+          },
+        }),
       },
       orderBy: [{ tanggal: 'asc' }, { waktu_mulai: 'asc' }],
     });

@@ -213,6 +213,12 @@ function DetailSkillContent(): JSX.Element {
       const result = await response.json();
       if (!response.ok || !result.success) {
         setBookingError(result.message || "Gagal mengajukan pemesanan.");
+        if (response.status === 409) {
+          setSchedules((prev) =>
+            prev.filter((item) => item.id_jadwal !== selectedScheduleId)
+          );
+          setSelectedScheduleId(null);
+        }
         return;
       }
 

@@ -148,11 +148,22 @@ export async function PATCH(
             });
           }
         } else {
-          // Jika ditolak atau dibatalkan, lepaskan kembali slot jadwal
-          await tx.jadwal.update({
-            where: { id_jadwal: existing.id_jadwal },
-            data: { status_tersedia: true },
+          // Jika ditolak atau dibatalkan, lepaskan kembali slot jadwal hanya jika tidak ada pesanan aktif lain
+          const activeOtherBooking = await tx.pemesanan.findFirst({
+            where: {
+              id_jadwal: existing.id_jadwal,
+              id_pemesanan: { not: idPemesanan },
+              status: { in: ['Menunggu', 'Pending', 'Disetujui', 'Active'] },
+            },
+            select: { id_pemesanan: true },
           });
+
+          if (!activeOtherBooking) {
+            await tx.jadwal.update({
+              where: { id_jadwal: existing.id_jadwal },
+              data: { status_tersedia: true },
+            });
+          }
         }
 
         return {
