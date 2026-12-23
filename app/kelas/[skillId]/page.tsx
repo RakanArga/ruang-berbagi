@@ -237,187 +237,177 @@ function DetailSkillContent(): JSX.Element {
   };
 
   return (
-    <main className="bg-[#f4f9f9] min-h-screen w-full flex flex-col justify-between font-sans relative">
-      {/* Top Teal Header */}
+    <main className="bg-[#F8FAFC] min-h-screen w-full flex flex-col justify-between font-sans text-[#0F172A] overflow-x-hidden relative">
+      {/* Top Header */}
       <header
-        className="w-full bg-[#1d5a5f] px-6 py-4 shrink-0 relative z-20"
+        className="sticky top-0 z-20 w-full bg-[#0F172A]/95 backdrop-blur-md border-b border-white/10 px-4 sm:px-6 py-3 shrink-0"
         aria-label="Header Detail Skill"
       >
-        <div className="max-w-2xl mx-auto flex items-center justify-between">
-          {/* Kiri: Logo Ruang Berbagi */}
+        <div className="max-w-3xl mx-auto flex items-center justify-between gap-3">
           <Link
             href="/dashboard"
-            className="flex items-center gap-2.5"
+            className="flex items-center gap-2.5 touch-manipulation active:scale-95 transition"
             aria-label="Ke Dashboard Ruang Berbagi"
           >
             <img
               src="/Icon.svg"
               alt="Logo Ruang Berbagi"
-              className="h-10 w-auto object-contain shrink-0"
+              className="h-9 sm:h-10 w-auto object-contain shrink-0 pointer-events-none"
             />
           </Link>
 
-          {/* Kanan: Ikon Kembali (Back Arrow) */}
           <button
             type="button"
             onClick={handleBack}
             aria-label="Kembali ke halaman sebelumnya"
-            className="p-2 min-w-[44px] min-h-[44px] flex items-center justify-center active:scale-95 transition cursor-pointer touch-manipulation"
+            className="min-h-[38px] px-4 py-1.5 rounded-full border border-white/15 text-xs font-bold text-[#E2E8F0] md:hover:text-white md:hover:bg-white/10 inline-flex items-center gap-1.5 active:scale-95 transition cursor-pointer touch-manipulation"
           >
-            <img
-              src="/Back.svg"
-              alt="Kembali"
-              className="w-8 h-8 object-contain pointer-events-none"
-            />
+            <span className="pointer-events-none" aria-hidden="true">&larr;</span>
+            <span className="pointer-events-none">Kembali</span>
           </button>
         </div>
       </header>
 
-      {/* Bagian Tengah: Info Utama, Deskripsi, Syarat, & Metode Pembayaran */}
-      <section className="flex-1 w-full max-w-md mx-auto px-6 py-7 flex flex-col gap-5 relative z-10">
+      {/* Main Content */}
+      <section className="flex-1 w-full max-w-3xl mx-auto px-4 sm:px-6 py-8 flex flex-col gap-6 relative z-10">
         {fetchError && !isLoading && (
           <div
             role="alert"
-            className="bg-red-100 border-2 border-red-400 text-red-800 rounded-2xl p-4 text-xs sm:text-sm font-semibold"
+            className="bg-red-50 border border-red-200 text-red-700 rounded-2xl p-4 text-xs sm:text-sm font-semibold"
           >
             {fetchError}
           </div>
         )}
 
-        {/* Info Kelas & Mentor */}
-        <div className="flex flex-col gap-2">
-          <span className="font-bold text-[#1d5a5f] text-xs sm:text-sm">
-            [ Kategori : {skill.category} ]
-          </span>
-          <h1 className="text-[#142d2e] text-lg sm:text-xl font-bold leading-snug">
-            {skill.title}
-          </h1>
-          <span className="text-[#142d2e]/90 text-xs sm:text-sm">
-            Skill ID : {skill.skillId}
-          </span>
+        <div className="bg-white rounded-[28px] border border-[#E2E8F0] shadow-sm p-6 sm:p-8 flex flex-col gap-5">
+          {/* Info Kelas & Mentor */}
+          <div className="flex flex-col gap-2">
+            <span className="inline-block w-fit px-3.5 py-1 rounded-full bg-[#EFF6FF] text-[#2563EB] font-bold text-xs">
+              {skill.category}
+            </span>
+            <h1 className="text-[#0F172A] text-xl sm:text-2xl font-extrabold leading-snug">
+              {skill.title}
+            </h1>
+            <span className="text-[#64748B] text-xs font-medium">
+              Skill ID : {skill.skillId}
+            </span>
 
-          {/* Avatar, Nama Mentor & Ikon Comment */}
-          <div className="flex items-center justify-between gap-2 mt-2">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-10 h-10 rounded-full bg-white border-2 border-[#1d5a5f] overflow-hidden flex items-center justify-center shrink-0">
-                {skill.authorImage ? (
-                  <img
-                    src={skill.authorImage}
-                    alt={skill.author}
-                    className="w-full h-full object-cover"
-                  />
-                ) : (
-                  <span className="text-sm font-bold text-[#1d5a5f]">
-                    {skill.author.charAt(0).toUpperCase()}
-                  </span>
-                )}
+            <div className="flex items-center justify-between gap-3 mt-3 pt-4 border-t border-[#F1F5F9]">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-10 h-10 rounded-full bg-[#EFF6FF] border-2 border-[#2563EB] overflow-hidden flex items-center justify-center shrink-0">
+                  {skill.authorImage ? (
+                    <img
+                      src={skill.authorImage}
+                      alt={skill.author}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <span className="text-sm font-bold text-[#2563EB]">
+                      {skill.author.charAt(0).toUpperCase()}
+                    </span>
+                  )}
+                </div>
+                <span className="text-[#0F172A] text-sm font-bold truncate">
+                  {skill.author}
+                </span>
               </div>
-              <span className="text-[#142d2e] text-sm font-medium truncate">
-                {skill.author}
-              </span>
+
+              <button
+                type="button"
+                onClick={() => setIsReviewsModalOpen(true)}
+                aria-label="Lihat rating dan komentar kelas"
+                className="px-3.5 py-1.5 min-h-[38px] rounded-full bg-[#FEF3C7] text-[#B45309] active:scale-95 transition cursor-pointer shrink-0 flex items-center gap-1.5 touch-manipulation"
+              >
+                <span className="text-[#F59E0B] text-sm pointer-events-none" aria-hidden="true">
+                  &#9733;
+                </span>
+                <span className="text-xs font-bold pointer-events-none">
+                  {skill.averageRating} ({skill.reviews.length})
+                </span>
+              </button>
             </div>
-
-            {/* Tombol Ikon Comment (Buka Ulasan & Rating Kelas) */}
-            <button
-              type="button"
-              onClick={() => setIsReviewsModalOpen(true)}
-              aria-label="Lihat rating dan komentar kelas"
-              className="px-3 py-1.5 min-h-[38px] rounded-full bg-[#daf6f7] border-2 border-[#1d5a5f] active:scale-95 transition cursor-pointer shrink-0 flex items-center gap-1.5 touch-manipulation"
-            >
-              <img
-                src="/comment.svg"
-                alt=""
-                aria-hidden="true"
-                className="w-5 h-5 object-contain pointer-events-none"
-              />
-              <span className="text-xs font-bold text-[#1d5a5f] pointer-events-none">
-                {skill.averageRating}
-              </span>
-            </button>
           </div>
-        </div>
 
-        {/* Garis Pemisah */}
-        <hr className="border-0 h-[3px] bg-[#1d5a5f] rounded-full w-full" />
+          <hr className="border-0 h-px bg-[#E2E8F0] w-full" />
 
-        {/* Deskripsi */}
-        <div className="flex flex-col gap-1.5">
-          <h2 className="font-bold text-[#1d5a5f] text-sm">Deskripsi:</h2>
-          <p className="text-[#142d2e] text-xs sm:text-sm leading-relaxed text-justify">
-            {skill.description || "-"}
-          </p>
-        </div>
-
-        {/* Syarat & Ketentuan */}
-        <div className="flex flex-col gap-1.5">
-          <h2 className="font-bold text-[#1d5a5f] text-sm">
-            Syarat &amp; Ketentuan:
-          </h2>
-          {skill.terms.length > 0 ? (
-            <ul className="list-disc pl-5 text-[#142d2e] text-xs sm:text-sm flex flex-col gap-1">
-              {skill.terms.map((term, index) => (
-                <li key={index}>{term}</li>
-              ))}
-            </ul>
-          ) : (
-            <p className="text-[#142d2e]/70 text-xs italic">
-              Tidak ada syarat khusus.
+          {/* Deskripsi */}
+          <div className="flex flex-col gap-1.5">
+            <h2 className="font-bold text-[#0F172A] text-sm">Deskripsi</h2>
+            <p className="text-[#475569] text-xs sm:text-sm leading-relaxed">
+              {skill.description || "-"}
             </p>
-          )}
-        </div>
+          </div>
 
-        {/* Metode Pembayaran */}
-        <div className="flex flex-col gap-1.5">
-          <h2 className="font-bold text-[#1d5a5f] text-sm">
-            Metode Pembayaran / Imbalan:
-          </h2>
-          <p className="text-[#142d2e] text-xs sm:text-sm">
-            {skill.paymentMethod || "-"}
-          </p>
+          {/* Syarat & Ketentuan */}
+          <div className="flex flex-col gap-1.5">
+            <h2 className="font-bold text-[#0F172A] text-sm">
+              Syarat &amp; Ketentuan
+            </h2>
+            {skill.terms.length > 0 ? (
+              <ul className="list-disc pl-5 text-[#475569] text-xs sm:text-sm flex flex-col gap-1">
+                {skill.terms.map((term, index) => (
+                  <li key={index}>{term}</li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-[#64748B] text-xs italic">
+                Tidak ada syarat khusus.
+              </p>
+            )}
+          </div>
+
+          {/* Metode Pembayaran */}
+          <div className="flex flex-col gap-1.5">
+            <h2 className="font-bold text-[#0F172A] text-sm">
+              Metode Pembayaran / Imbalan
+            </h2>
+            <p className="text-[#475569] text-xs sm:text-sm">
+              {skill.paymentMethod || "-"}
+            </p>
+          </div>
         </div>
       </section>
 
-      {/* Bagian Bawah: Panel Teal Tua Tombol "Mulai Pelajari" */}
-      <footer className="w-full bg-[#1d5a5f] px-6 py-7 shrink-0 relative z-20">
-        <div className="max-w-md mx-auto flex flex-col items-start gap-3">
+      {/* Footer CTA Panel */}
+      <footer className="w-full bg-[#0F172A] px-4 sm:px-6 py-6 shrink-0 relative z-20">
+        <div className="max-w-3xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <p className="text-[#CBD5E1] text-[11px] sm:text-xs leading-relaxed max-w-md">
+            *Dengan menekan tombol ini Anda dapat memilih jadwal mentor yang
+            tersedia dan mengajukan kesepakatan imbalan.
+          </p>
           <button
             type="button"
             disabled={isLoading || !fetchedSkill}
             onClick={handleOpenBookingModal}
-            className="bg-[#eafaf8] border-2 border-[#daf6f7] rounded-full px-6 py-2.5 min-h-[44px] font-bold text-[#1d5a5f] text-sm active:scale-95 transition cursor-pointer touch-manipulation disabled:opacity-60"
+            className="bg-[#2563EB] md:hover:bg-[#1D4ED8] rounded-full px-6 py-2.5 min-h-[44px] font-bold text-white text-sm active:scale-95 transition cursor-pointer touch-manipulation disabled:opacity-60 shrink-0"
           >
             {isEnrolled ? "Pesanan Diajukan ✓" : "Mulai Pelajari"}
           </button>
-
-          <p className="text-[#daf6f7]/90 text-[11px] sm:text-xs leading-relaxed">
-            *Dengan menekan tombol ini Anda dapat memilih jadwal mentor yang
-            tersedia dan mengajukan kesepakatan imbalan.
-          </p>
         </div>
       </footer>
 
       {/* Pop-up Modal Pengajuan Pemesanan (FR-04) */}
       {isBookingModalOpen && (
         <div
-          className="fixed inset-0 bg-black/60 z-[9999] flex items-center justify-center p-4"
+          className="fixed inset-0 bg-[#0F172A]/60 backdrop-blur-sm z-[9999] flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="booking-modal-title"
           onClick={() => setIsBookingModalOpen(false)}
         >
           <div
-            className="w-full max-w-[380px] max-h-[85vh] bg-[#daf6f7] border-[3px] border-[#1d5a5f] rounded-[24px] p-5 shadow-2xl flex flex-col gap-4 overflow-y-auto"
+            className="w-full max-w-[400px] max-h-[85vh] bg-white border border-[#E2E8F0] rounded-[24px] p-6 shadow-2xl flex flex-col gap-4 overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-start justify-between gap-2 border-b-2 border-[#1d5a5f]/30 pb-3">
+            <div className="flex items-start justify-between gap-2 border-b border-[#F1F5F9] pb-3">
               <div>
                 <h3
                   id="booking-modal-title"
-                  className="font-bold text-[#1d5a5f] text-base"
+                  className="font-extrabold text-[#0F172A] text-base"
                 >
                   Ajukan Sesi Mentoring
                 </h3>
-                <p className="text-[#142d2e]/80 text-xs mt-0.5">
+                <p className="text-[#64748B] text-xs mt-0.5">
                   {skill.title} — {skill.author}
                 </p>
               </div>
@@ -425,7 +415,7 @@ function DetailSkillContent(): JSX.Element {
                 type="button"
                 onClick={() => setIsBookingModalOpen(false)}
                 aria-label="Tutup modal pemesanan"
-                className="w-8 h-8 rounded-full bg-[#1d5a5f] text-[#daf6f7] font-bold text-sm flex items-center justify-center cursor-pointer shrink-0"
+                className="w-8 h-8 rounded-full bg-[#F1F5F9] text-[#0F172A] font-bold text-sm flex items-center justify-center cursor-pointer shrink-0"
               >
                 ✕
               </button>
@@ -434,7 +424,7 @@ function DetailSkillContent(): JSX.Element {
             {bookingError && (
               <div
                 role="alert"
-                className="bg-red-100 border border-red-400 text-red-800 rounded-xl p-3 text-xs font-semibold"
+                className="bg-red-50 border border-red-200 text-red-700 rounded-xl p-3 text-xs font-semibold"
               >
                 {bookingError}
               </div>
@@ -442,12 +432,12 @@ function DetailSkillContent(): JSX.Element {
 
             {bookingSuccess ? (
               <div className="flex flex-col gap-3">
-                <div className="bg-emerald-100 border border-emerald-400 text-emerald-800 rounded-xl p-3.5 text-xs font-semibold">
+                <div className="bg-emerald-50 border border-emerald-200 text-emerald-700 rounded-xl p-3.5 text-xs font-semibold">
                   {bookingSuccess}
                 </div>
                 <Link
                   href="/sessions"
-                  className="w-full py-2.5 rounded-full bg-[#1d5a5f] text-[#eafaf8] text-xs font-bold text-center"
+                  className="w-full py-2.5 rounded-full bg-[#2563EB] text-white text-xs font-bold text-center"
                 >
                   Lihat Status di Halaman Sesi
                 </Link>
@@ -455,15 +445,15 @@ function DetailSkillContent(): JSX.Element {
             ) : (
               <form onSubmit={handleSubmitBooking} className="flex flex-col gap-4">
                 <div className="flex flex-col gap-1.5">
-                  <label className="font-bold text-[#1d5a5f] text-xs">
+                  <label className="font-bold text-[#0F172A] text-xs">
                     Pilih Jadwal Tersedia
                   </label>
                   {isLoadingSchedules ? (
-                    <p className="text-xs text-[#1d5a5f]/70 italic">
+                    <p className="text-xs text-[#64748B] italic">
                       Memuat slot jadwal mentor...
                     </p>
                   ) : schedules.length === 0 ? (
-                    <p className="text-xs text-red-700 bg-white/80 rounded-xl p-3 border border-[#1d5a5f]/30">
+                    <p className="text-xs text-red-600 bg-[#F8FAFC] rounded-xl p-3 border border-[#E2E8F0]">
                       Mentor belum memiliki slot jadwal yang tersedia saat ini.
                     </p>
                   ) : (
@@ -472,7 +462,7 @@ function DetailSkillContent(): JSX.Element {
                       onChange={(e) =>
                         setSelectedScheduleId(Number(e.target.value))
                       }
-                      className="w-full bg-[#f4f9f9] border-2 border-[#1d5a5f] rounded-xl px-3 py-2 text-xs text-[#142d2e] focus:outline-none"
+                      className="w-full bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl px-3 py-2 text-xs text-[#0F172A] focus:border-[#2563EB] focus:outline-none"
                     >
                       {schedules.map((sch) => (
                         <option key={sch.id_jadwal} value={sch.id_jadwal}>
@@ -486,7 +476,7 @@ function DetailSkillContent(): JSX.Element {
                 </div>
 
                 <div className="flex flex-col gap-1.5">
-                  <label className="font-bold text-[#1d5a5f] text-xs">
+                  <label className="font-bold text-[#0F172A] text-xs">
                     Jenis Imbalan
                   </label>
                   <select
@@ -496,7 +486,7 @@ function DetailSkillContent(): JSX.Element {
                         e.target.value as "money" | "service" | "skill_swap"
                       )
                     }
-                    className="w-full bg-[#f4f9f9] border-2 border-[#1d5a5f] rounded-xl px-3 py-2 text-xs text-[#142d2e] focus:outline-none"
+                    className="w-full bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl px-3 py-2 text-xs text-[#0F172A] focus:border-[#2563EB] focus:outline-none"
                   >
                     <option value="money">Uang (money)</option>
                     <option value="service">Jasa (service)</option>
@@ -505,7 +495,7 @@ function DetailSkillContent(): JSX.Element {
                 </div>
 
                 <div className="flex flex-col gap-1.5">
-                  <label className="font-bold text-[#1d5a5f] text-xs">
+                  <label className="font-bold text-[#0F172A] text-xs">
                     Detail Kesepakatan Imbalan
                   </label>
                   <textarea
@@ -514,7 +504,7 @@ function DetailSkillContent(): JSX.Element {
                     value={rewardDetail}
                     onChange={(e) => setRewardDetail(e.target.value)}
                     placeholder="Contoh: Transfer 100K atau barter belajar Next.js"
-                    className="w-full bg-[#f4f9f9] border-2 border-[#1d5a5f] rounded-xl px-3 py-2 text-xs text-[#142d2e] focus:outline-none resize-none"
+                    className="w-full bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl px-3 py-2 text-xs text-[#0F172A] focus:border-[#2563EB] focus:outline-none resize-none"
                   />
                 </div>
 
@@ -525,7 +515,7 @@ function DetailSkillContent(): JSX.Element {
                     isLoadingSchedules ||
                     schedules.length === 0
                   }
-                  className="w-full py-2.5 rounded-full bg-[#1d5a5f] text-[#eafaf8] font-bold text-sm hover:bg-[#154549] transition cursor-pointer disabled:opacity-60"
+                  className="w-full min-h-[42px] py-2.5 rounded-full bg-[#2563EB] text-white font-bold text-sm md:hover:bg-[#1D4ED8] transition cursor-pointer disabled:opacity-60 touch-manipulation"
                 >
                   {isSubmittingBooking
                     ? "Mengajukan..."
@@ -540,28 +530,27 @@ function DetailSkillContent(): JSX.Element {
       {/* Pop-up Modal Daftar Rating & Comment Kelas */}
       {isReviewsModalOpen && (
         <div
-          className="fixed inset-0 bg-black/60 z-[9999] flex items-center justify-center p-4"
+          className="fixed inset-0 bg-[#0F172A]/60 backdrop-blur-sm z-[9999] flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="class-reviews-title"
           onClick={() => setIsReviewsModalOpen(false)}
         >
           <div
-            className="w-full max-w-[360px] max-h-[80vh] bg-[#daf6f7] border-[3px] border-[#1d5a5f] rounded-[24px] p-5 shadow-2xl flex flex-col gap-4"
+            className="w-full max-w-[380px] max-h-[80vh] bg-white border border-[#E2E8F0] rounded-[24px] p-5 shadow-2xl flex flex-col gap-4"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Header Pop-up */}
-            <div className="flex items-start justify-between gap-2 border-b-2 border-[#1d5a5f]/30 pb-3 shrink-0">
+            <div className="flex items-start justify-between gap-2 border-b border-[#F1F5F9] pb-3 shrink-0">
               <div>
                 <h3
                   id="class-reviews-title"
-                  className="font-bold text-[#1d5a5f] text-base"
+                  className="font-extrabold text-[#0F172A] text-base"
                 >
                   Rating &amp; Komentar Kelas
                 </h3>
-                <p className="text-[#142d2e]/80 text-xs font-medium mt-0.5">
+                <p className="text-[#64748B] text-xs font-medium mt-0.5">
                   Rata-rata Penilaian:{" "}
-                  <span className="font-bold text-[#1d5a5f]">
+                  <span className="font-bold text-[#0F172A]">
                     {skill.averageRating}
                   </span>{" "}
                   ({skill.reviews.length} Ulasan)
@@ -572,54 +561,54 @@ function DetailSkillContent(): JSX.Element {
                 type="button"
                 onClick={() => setIsReviewsModalOpen(false)}
                 aria-label="Tutup ulasan kelas"
-                className="w-8 h-8 rounded-full bg-[#1d5a5f] text-[#daf6f7] font-bold text-sm flex items-center justify-center active:scale-95 cursor-pointer shrink-0 touch-manipulation"
+                className="w-8 h-8 rounded-full bg-[#F1F5F9] text-[#0F172A] font-bold text-sm flex items-center justify-center active:scale-95 cursor-pointer shrink-0 touch-manipulation"
               >
                 ✕
               </button>
             </div>
 
-            {/* Daftar Ulasan Peserta */}
             <div className="flex-1 overflow-y-auto flex flex-col gap-3 pr-1">
               {skill.reviews.length > 0 ? (
                 skill.reviews.map((review) => (
                   <article
                     key={review.id}
-                    className="bg-[#f4f9f9] border-2 border-[#1d5a5f] rounded-2xl p-3.5 flex flex-col gap-1.5"
+                    className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-2xl p-3.5 flex flex-col gap-1.5"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-bold text-[#1d5a5f] text-xs">
+                      <span className="font-bold text-[#0F172A] text-xs">
                         {review.reviewer}
                       </span>
-                      <span className="text-[11px] text-[#142d2e]/65">
+                      <span className="text-[11px] text-[#64748B]">
                         {review.date}
                       </span>
                     </div>
 
-                    <div className="flex items-center gap-1">
+                    <div className="flex items-center gap-0.5 text-sm leading-none">
                       {[1, 2, 3, 4, 5].map((starNumber) => (
-                        <img
+                        <span
                           key={starNumber}
-                          src={
+                          className={
                             starNumber <= review.rating
-                              ? "/Star1.svg"
-                              : "/Star2.svg"
+                              ? "text-[#F59E0B]"
+                              : "text-[#E2E8F0]"
                           }
-                          alt={`${starNumber} bintang`}
-                          className="w-4 h-4 object-contain"
-                        />
+                          aria-hidden="true"
+                        >
+                          &#9733;
+                        </span>
                       ))}
-                      <span className="text-xs font-bold text-[#1d5a5f] ml-1">
+                      <span className="text-xs font-bold text-[#B45309] ml-1.5">
                         {review.rating}/5
                       </span>
                     </div>
 
-                    <p className="text-[#142d2e] text-xs leading-relaxed">
+                    <p className="text-[#475569] text-xs leading-relaxed">
                       &ldquo;{review.comment}&rdquo;
                     </p>
                   </article>
                 ))
               ) : (
-                <div className="bg-[#f4f9f9] border-2 border-[#1d5a5f] rounded-2xl p-5 text-center text-xs text-[#1d5a5f]">
+                <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-2xl p-5 text-center text-xs text-[#64748B]">
                   Belum ada rating atau komentar untuk kelas ini.
                 </div>
               )}
@@ -635,7 +624,7 @@ export default function DetailSkillPage(): JSX.Element {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-[#f4f9f9] flex items-center justify-center text-[#1d5a5f] font-bold">
+        <div className="min-h-screen bg-[#F8FAFC] flex items-center justify-center text-[#0F172A] font-bold text-sm">
           Memuat detail kelas...
         </div>
       }

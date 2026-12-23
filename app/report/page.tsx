@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 interface ReportItem {
@@ -97,12 +98,31 @@ export default function ReportPage() {
   };
 
   return (
-    <div className="min-h-screen w-full bg-[#F0FEFE] font-sans text-[#181E2E]">
-      <main className="w-full max-w-6xl mx-auto px-6 py-10 pb-28">
+    <div className="min-h-screen w-full bg-[#F8FAFC] font-sans text-[#0F172A] overflow-x-hidden">
+      <header className="sticky top-0 z-40 w-full bg-[#0F172A]/95 backdrop-blur-md border-b border-white/10">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-[64px] flex items-center justify-between gap-3">
+          <Link
+            href="/dashboard"
+            className="min-h-[36px] px-3.5 py-1.5 rounded-full border border-white/15 text-xs font-bold text-[#E2E8F0] md:hover:text-white md:hover:bg-white/10 inline-flex items-center gap-1.5 transition touch-manipulation"
+          >
+            &larr; Dashboard
+          </Link>
+          <img
+            src="/Icon.svg"
+            alt="Logo Ruang Berbagi"
+            className="h-9 w-auto object-contain pointer-events-none"
+          />
+        </div>
+      </header>
+
+      <main className="w-full max-w-6xl mx-auto px-4 sm:px-6 py-8 pb-24">
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-[#181E2E]">Pusat Laporan</h1>
-          <p className="text-sm text-[#1B5E67] mt-1">
-            Laporkan perilaku pengguna atau kendala teknis yang kamu temui di platform.
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0F172A]">
+            Pusat Laporan
+          </h1>
+          <p className="text-sm text-[#475569] mt-1">
+            Laporkan perilaku pengguna atau kendala teknis yang kamu temui di
+            platform.
           </p>
         </div>
 
@@ -110,34 +130,34 @@ export default function ReportPage() {
           {/* KOLOM KIRI: FORM BUAT LAPORAN */}
           <form
             onSubmit={handleSubmit}
-            className="lg:col-span-7 bg-white rounded-2xl p-7 border-2 border-[#1CBFE6] shadow-md flex flex-col gap-5"
+            className="lg:col-span-7 bg-white rounded-[28px] p-6 sm:p-8 border border-[#E2E8F0] shadow-sm flex flex-col gap-5"
           >
-            <h2 className="text-lg font-bold text-[#181E2E] border-b border-gray-100 pb-3">
+            <h2 className="text-lg font-extrabold text-[#0F172A] border-b border-[#F1F5F9] pb-3">
               Buat Laporan Baru
             </h2>
 
             <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-bold text-[#181E2E]">
+              <label className="text-xs font-bold text-[#0F172A]">
                 Username Terlapor{" "}
-                <span className="font-normal text-gray-400">(Opsional)</span>
+                <span className="font-normal text-[#64748B]">(Opsional)</span>
               </label>
               <input
                 type="text"
                 value={targetUser}
                 onChange={(e) => setTargetUser(e.target.value)}
                 placeholder="Contoh: @akbar_uiux"
-                className="w-full px-4 py-3 rounded-xl bg-[#F0FEFE] border border-[#1B5E67]/30 text-sm text-[#181E2E] focus:outline-none focus:border-[#1CBFE6]"
+                className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-[#F8FAFC] border border-[#CBD5E1] text-sm text-[#0F172A] focus:outline-none focus:border-[#2563EB] focus:bg-white"
               />
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-bold text-[#181E2E]">
+              <label className="text-xs font-bold text-[#0F172A]">
                 Kategori Masalah
               </label>
               <select
                 value={kategori}
                 onChange={(e) => setKategori(e.target.value)}
-                className="w-full px-4 py-3 rounded-xl bg-[#F0FEFE] border border-[#1B5E67]/30 text-sm text-[#181E2E] focus:outline-none focus:border-[#1CBFE6]"
+                className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-[#F8FAFC] border border-[#CBD5E1] text-sm text-[#0F172A] focus:outline-none focus:border-[#2563EB] focus:bg-white"
               >
                 {KATEGORI_OPTIONS.map((opt) => (
                   <option key={opt} value={opt}>
@@ -148,7 +168,7 @@ export default function ReportPage() {
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-bold text-[#181E2E]">
+              <label className="text-xs font-bold text-[#0F172A]">
                 Deskripsi Laporan
               </label>
               <textarea
@@ -157,18 +177,18 @@ export default function ReportPage() {
                 value={deskripsi}
                 onChange={(e) => setDeskripsi(e.target.value)}
                 placeholder="Jelaskan kronologi atau masalah yang kamu alami..."
-                className="w-full px-4 py-3 rounded-xl bg-[#F0FEFE] border border-[#1B5E67]/30 text-sm text-[#181E2E] focus:outline-none focus:border-[#1CBFE6] resize-none"
+                className="w-full px-4 py-3 rounded-xl bg-[#F8FAFC] border border-[#CBD5E1] text-sm text-[#0F172A] focus:outline-none focus:border-[#2563EB] focus:bg-white resize-none"
               />
             </div>
 
             {errorMsg && (
-              <div className="p-3.5 rounded-xl bg-red-100 text-red-800 text-xs font-bold text-center">
+              <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-bold text-center">
                 {errorMsg}
               </div>
             )}
 
             {successMsg && (
-              <div className="p-3.5 rounded-xl bg-emerald-100 text-emerald-800 text-xs font-bold text-center">
+              <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold text-center">
                 {successMsg}
               </div>
             )}
@@ -176,7 +196,7 @@ export default function ReportPage() {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full py-3.5 rounded-xl bg-[#1B5E67] text-white text-sm font-bold hover:bg-[#181E2E] transition-colors cursor-pointer disabled:opacity-60"
+              className="w-full min-h-[46px] rounded-full bg-[#2563EB] text-white text-sm font-bold md:hover:bg-[#1D4ED8] transition cursor-pointer disabled:opacity-60 touch-manipulation active:scale-95"
             >
               {isSubmitting ? "Mengirim..." : "Kirim Laporan"}
             </button>
@@ -184,39 +204,39 @@ export default function ReportPage() {
 
           {/* KOLOM KANAN: RIWAYAT LAPORAN */}
           <div className="lg:col-span-5 flex flex-col gap-4">
-            <h2 className="text-lg font-bold text-[#181E2E]">
+            <h2 className="text-lg font-extrabold text-[#0F172A]">
               Riwayat Laporan ({reports.length})
             </h2>
 
             {isLoading ? (
-              <div className="bg-white rounded-2xl p-8 text-center text-gray-400 text-sm border border-gray-200">
+              <div className="bg-white rounded-[24px] p-8 text-center text-[#64748B] text-sm border border-[#E2E8F0]">
                 Memuat riwayat laporan...
               </div>
             ) : reports.length === 0 ? (
-              <div className="bg-white rounded-2xl p-8 text-center text-gray-400 text-sm border border-gray-200">
+              <div className="bg-white rounded-[24px] p-8 text-center text-[#64748B] text-sm border border-[#E2E8F0]">
                 Belum ada laporan yang dikirim.
               </div>
             ) : (
               reports.map((rep) => (
                 <div
                   key={rep.id}
-                  className="rounded-2xl p-5 bg-[#DDFDFD] border-2 border-[#1CBFE6] shadow-sm flex flex-col gap-2"
+                  className="rounded-[22px] p-5 bg-white border border-[#E2E8F0] shadow-sm flex flex-col gap-2"
                 >
                   <div className="flex justify-between items-start gap-2">
                     <div>
-                      <span className="text-[11px] font-bold text-[#1B5E67]">
+                      <span className="text-[11px] font-bold text-[#2563EB]">
                         {rep.id}
                       </span>
-                      <h3 className="text-base font-bold text-[#181E2E] mt-0.5">
+                      <h3 className="text-base font-bold text-[#0F172A] mt-0.5">
                         {rep.kategori}
                       </h3>
                     </div>
-                    <span className="text-[11px] font-bold px-2.5 py-1 rounded-full shrink-0 bg-white text-[#1B5E67]">
+                    <span className="text-[11px] font-bold px-2.5 py-1 rounded-full shrink-0 bg-[#EFF6FF] text-[#2563EB]">
                       {rep.status}
                     </span>
                   </div>
 
-                  <p className="text-sm text-[#181E2E]/90 leading-relaxed">
+                  <p className="text-sm text-[#475569] leading-relaxed">
                     {rep.deskripsi}
                   </p>
                 </div>
