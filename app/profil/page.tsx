@@ -284,14 +284,13 @@ export const Profil = (): JSX.Element => {
   };
 
   return (
-    <main className="bg-[#f4f9f9] min-h-screen w-full flex flex-col font-sans overflow-x-hidden">
-      {/* Top Teal Header */}
+    <main className="bg-[#F8FAFC] min-h-screen w-full flex flex-col font-sans text-[#0F172A] overflow-x-hidden">
+      {/* Top Header */}
       <header
-        className="w-full bg-[#1d5a5f] px-4 sm:px-6 py-3.5 sm:py-4 shrink-0"
+        className="sticky top-0 z-40 w-full bg-[#0F172A]/95 backdrop-blur-md border-b border-white/10 px-4 sm:px-6 py-3 shrink-0"
         aria-label="Header Profil"
       >
-        <div className="max-w-2xl mx-auto flex items-center justify-between gap-2">
-          {/* Kiri: Logo Ruang Berbagi */}
+        <div className="max-w-3xl mx-auto flex items-center justify-between gap-2">
           <Link
             href="/dashboard"
             aria-label="Beranda Ruang Berbagi"
@@ -300,46 +299,42 @@ export const Profil = (): JSX.Element => {
             <img
               src="/Icon.svg"
               alt="Logo Ruang Berbagi"
-              className="h-10 sm:h-14 w-auto object-contain pointer-events-none"
+              className="h-9 sm:h-10 w-auto object-contain pointer-events-none"
             />
           </Link>
 
-          {/* Kanan: Ikon Home (Kembali ke Dashboard) */}
           <Link
             href="/dashboard"
             aria-label="Kembali ke Dashboard"
-            className="p-2 min-w-[44px] min-h-[44px] flex items-center justify-center active:scale-95 md:hover:opacity-80 transition shrink-0 touch-manipulation"
+            className="min-h-[38px] px-4 py-1.5 rounded-full border border-white/15 text-xs font-bold text-[#E2E8F0] md:hover:text-white md:hover:bg-white/10 inline-flex items-center gap-1.5 active:scale-95 transition shrink-0 touch-manipulation"
           >
-            <img
-              src="/Home.svg"
-              alt="Beranda"
-              className="w-7 h-7 sm:w-8 sm:h-8 object-contain pointer-events-none"
-            />
+            <span className="pointer-events-none" aria-hidden="true">&larr;</span>
+            <span className="pointer-events-none">Dashboard</span>
           </Link>
         </div>
       </header>
 
       {/* Main Content Container */}
-      <section className="flex-1 w-full max-w-md mx-auto px-5 sm:px-6 py-7 sm:py-8 flex flex-col gap-8 sm:gap-9">
+      <section className="flex-1 w-full max-w-2xl mx-auto px-4 sm:px-6 py-8 flex flex-col gap-6">
         {/* Bagian 1: Gambar Profil */}
-        <div className="flex flex-col gap-4 sm:gap-5">
-          <h2 className="font-bold text-[#1d5a5f] text-lg underline underline-offset-4 decoration-2">
-            Gambar Profil
-          </h2>
+        <div className="bg-white rounded-[24px] border border-[#E2E8F0] shadow-sm p-6 flex flex-col gap-4">
+          <h2 className="font-extrabold text-[#0F172A] text-lg">Gambar Profil</h2>
 
-          <div className="flex items-center gap-3.5 sm:gap-5">
-            {/* Lingkaran Avatar */}
-            <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-white border-[2.5px] border-[#1d5a5f] overflow-hidden flex items-center justify-center shrink-0">
-              {profileImage && (
+          <div className="flex items-center gap-4 sm:gap-5">
+            <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-[#EFF6FF] border-[3px] border-[#2563EB] overflow-hidden flex items-center justify-center shrink-0">
+              {profileImage ? (
                 <img
                   src={profileImage}
                   alt="Foto Profil Pengguna"
                   className="w-full h-full object-cover"
                 />
+              ) : (
+                <span className="text-xl font-extrabold text-[#2563EB]">
+                  {namaLengkap ? namaLengkap.charAt(0).toUpperCase() : "RB"}
+                </span>
               )}
             </div>
 
-            {/* Input File Tersembunyi */}
             <input
               ref={fileInputRef}
               type="file"
@@ -349,62 +344,38 @@ export const Profil = (): JSX.Element => {
               aria-label="Pilih gambar profil dari perangkat"
             />
 
-            {/* Tombol Upload & Hapus Gambar */}
-            <div className="flex-1 min-w-0 flex flex-col gap-2.5 sm:gap-3">
-              {/* Baris Upload Dari Perangkat */}
-              <div className="flex items-center gap-2">
-                <img
-                  src="/Image.svg"
-                  alt=""
-                  aria-hidden="true"
-                  className="w-5 h-5 shrink-0"
-                />
-                <button
-                  type="button"
-                  onClick={handleUploadClick}
-                  className="flex-1 min-h-[38px] bg-[#1d5a5f] border-2 border-[#1d5a5f] rounded-full px-3 sm:px-4 py-1.5 sm:py-2 font-bold text-[#eafaf8] text-xs sm:text-sm text-center leading-tight active:scale-95 md:hover:bg-[#154549] transition cursor-pointer touch-manipulation"
-                >
-                  Upload Dari Perangkat
-                </button>
-              </div>
+            <div className="flex-1 min-w-0 flex flex-col gap-2.5">
+              <button
+                type="button"
+                onClick={handleUploadClick}
+                className="w-full min-h-[38px] bg-[#2563EB] rounded-full px-4 py-1.5 font-bold text-white text-xs sm:text-sm text-center active:scale-95 md:hover:bg-[#1D4ED8] transition cursor-pointer touch-manipulation"
+              >
+                Upload Dari Perangkat
+              </button>
 
-              {/* Baris Hapus Gambar */}
-              <div className="flex items-center gap-2">
-                <img
-                  src="/Trash.svg"
-                  alt=""
-                  aria-hidden="true"
-                  className="w-5 h-5 shrink-0"
-                />
-                <button
-                  type="button"
-                  onClick={handleRemoveImage}
-                  className="flex-1 min-h-[38px] bg-[#1d5a5f] border-2 border-[#1d5a5f] rounded-full px-3 sm:px-4 py-1.5 sm:py-2 font-bold text-[#eafaf8] text-xs sm:text-sm text-center leading-tight active:scale-95 md:hover:bg-[#154549] transition cursor-pointer touch-manipulation"
-                >
-                  Hapus Gambar
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={handleRemoveImage}
+                className="w-full min-h-[38px] bg-white border border-[#CBD5E1] rounded-full px-4 py-1.5 font-bold text-[#0F172A] text-xs sm:text-sm text-center active:scale-95 md:hover:bg-red-50 md:hover:text-red-600 md:hover:border-red-200 transition cursor-pointer touch-manipulation"
+              >
+                Hapus Gambar
+              </button>
             </div>
           </div>
         </div>
 
         {/* Bagian 2: Informasi Akun */}
-        <div className="flex flex-col gap-4 sm:gap-5">
-          <h2 className="font-bold text-[#1d5a5f] text-lg underline underline-offset-4 decoration-2">
-            Informasi Akun
-          </h2>
+        <div className="bg-white rounded-[24px] border border-[#E2E8F0] shadow-sm p-6 flex flex-col gap-4">
+          <h2 className="font-extrabold text-[#0F172A] text-lg">Informasi Akun</h2>
 
-          <form onSubmit={handleSaveProfile} className="flex flex-col gap-3.5 sm:gap-4">
+          <form onSubmit={handleSaveProfile} className="flex flex-col gap-3.5">
             {isLoadingData && (
-              <p className="text-xs text-[#4e8085] italic">Memuat data profil...</p>
+              <p className="text-xs text-[#64748B] italic">Memuat data profil...</p>
             )}
 
-            {/* Baris Nama Lengkap */}
-            <div className="grid grid-cols-[78px_minmax(0,1fr)_auto] sm:grid-cols-[88px_minmax(0,1fr)_auto] items-center gap-2 sm:gap-2.5">
-              <label
-                htmlFor="profile-nama"
-                className="font-bold text-[#142d2e] text-xs sm:text-sm"
-              >
+            {/* Nama Lengkap */}
+            <div className="grid grid-cols-[78px_minmax(0,1fr)_auto] sm:grid-cols-[88px_minmax(0,1fr)_auto] items-center gap-2.5">
+              <label htmlFor="profile-nama" className="font-bold text-[#475569] text-xs sm:text-sm">
                 Nama
               </label>
               <input
@@ -417,32 +388,25 @@ export const Profil = (): JSX.Element => {
                 onBlur={() => setEditingField(null)}
                 placeholder="Nama Lengkap"
                 required
-                className={`w-full min-w-0 bg-[#c2dede] border-2 border-[#1d5a5f] rounded-full px-3.5 sm:px-4 py-2 text-xs sm:text-sm text-[#142d2e] placeholder:italic placeholder:text-[#4e8085] focus:outline-none ${
+                className={`w-full min-w-0 rounded-xl px-3.5 py-2 text-xs sm:text-sm text-[#0F172A] focus:outline-none transition ${
                   editingField === "nama"
-                    ? "ring-2 ring-[#4e8085] bg-[#daf6f7]"
-                    : "cursor-default"
+                    ? "bg-white border border-[#2563EB] ring-2 ring-[#2563EB]/20"
+                    : "bg-[#F8FAFC] border border-[#E2E8F0] cursor-default"
                 }`}
               />
               <button
                 type="button"
                 onClick={() => handleEditClick("nama")}
                 aria-label="Edit Nama Lengkap"
-                className="p-2 min-w-[38px] min-h-[38px] flex items-center justify-center active:scale-95 md:hover:opacity-75 transition cursor-pointer shrink-0 touch-manipulation"
+                className="min-h-[36px] px-3 rounded-full border border-[#CBD5E1] bg-white text-xs font-bold text-[#0F172A] active:scale-95 md:hover:bg-[#EFF6FF] transition cursor-pointer shrink-0 touch-manipulation"
               >
-                <img
-                  src="/Edit.svg"
-                  alt="Edit Nama Lengkap"
-                  className="w-5 h-5 object-contain pointer-events-none"
-                />
+                {editingField === "nama" ? "OK" : "Edit"}
               </button>
             </div>
 
-            {/* Baris Email (Read-only) */}
-            <div className="grid grid-cols-[78px_minmax(0,1fr)_auto] sm:grid-cols-[88px_minmax(0,1fr)_auto] items-center gap-2 sm:gap-2.5">
-              <label
-                htmlFor="profile-email"
-                className="font-bold text-[#142d2e] text-xs sm:text-sm"
-              >
+            {/* Email (Read-only) */}
+            <div className="grid grid-cols-[78px_minmax(0,1fr)_auto] sm:grid-cols-[88px_minmax(0,1fr)_auto] items-center gap-2.5">
+              <label htmlFor="profile-email" className="font-bold text-[#475569] text-xs sm:text-sm">
                 Email
               </label>
               <input
@@ -451,17 +415,14 @@ export const Profil = (): JSX.Element => {
                 value={email}
                 readOnly
                 placeholder="Email Pengguna"
-                className="w-full min-w-0 bg-[#c2dede]/70 border-2 border-[#1d5a5f] rounded-full px-3.5 sm:px-4 py-2 text-xs sm:text-sm text-[#142d2e]/80 placeholder:italic placeholder:text-[#4e8085] focus:outline-none cursor-default"
+                className="w-full min-w-0 bg-[#F1F5F9] border border-[#E2E8F0] rounded-xl px-3.5 py-2 text-xs sm:text-sm text-[#64748B] focus:outline-none cursor-default"
               />
-              <div className="w-[38px]" aria-hidden="true" />
+              <div className="w-[52px]" aria-hidden="true" />
             </div>
 
-            {/* Baris Umur (Read-only) */}
-            <div className="grid grid-cols-[78px_minmax(0,1fr)_auto] sm:grid-cols-[88px_minmax(0,1fr)_auto] items-center gap-2 sm:gap-2.5">
-              <label
-                htmlFor="profile-umur"
-                className="font-bold text-[#142d2e] text-xs sm:text-sm"
-              >
+            {/* Umur (Read-only) */}
+            <div className="grid grid-cols-[78px_minmax(0,1fr)_auto] sm:grid-cols-[88px_minmax(0,1fr)_auto] items-center gap-2.5">
+              <label htmlFor="profile-umur" className="font-bold text-[#475569] text-xs sm:text-sm">
                 Umur
               </label>
               <input
@@ -470,17 +431,14 @@ export const Profil = (): JSX.Element => {
                 value={umur !== "" ? `${umur} tahun` : ""}
                 readOnly
                 placeholder="Umur"
-                className="w-full min-w-0 bg-[#c2dede]/70 border-2 border-[#1d5a5f] rounded-full px-3.5 sm:px-4 py-2 text-xs sm:text-sm text-[#142d2e]/80 placeholder:italic placeholder:text-[#4e8085] focus:outline-none cursor-default"
+                className="w-full min-w-0 bg-[#F1F5F9] border border-[#E2E8F0] rounded-xl px-3.5 py-2 text-xs sm:text-sm text-[#64748B] focus:outline-none cursor-default"
               />
-              <div className="w-[38px]" aria-hidden="true" />
+              <div className="w-[52px]" aria-hidden="true" />
             </div>
 
-            {/* Baris Bio Singkat */}
-            <div className="grid grid-cols-[78px_minmax(0,1fr)_auto] sm:grid-cols-[88px_minmax(0,1fr)_auto] items-start gap-2 sm:gap-2.5">
-              <label
-                htmlFor="profile-bio"
-                className="font-bold text-[#142d2e] text-xs sm:text-sm pt-2"
-              >
+            {/* Bio Singkat */}
+            <div className="grid grid-cols-[78px_minmax(0,1fr)_auto] sm:grid-cols-[88px_minmax(0,1fr)_auto] items-start gap-2.5">
+              <label htmlFor="profile-bio" className="font-bold text-[#475569] text-xs sm:text-sm pt-2">
                 Bio
               </label>
               <textarea
@@ -492,37 +450,33 @@ export const Profil = (): JSX.Element => {
                 onChange={(e) => setBio(e.target.value)}
                 onBlur={() => setEditingField(null)}
                 placeholder="Ceritakan keahlian atau minat belajarmu..."
-                className={`w-full min-w-0 bg-[#c2dede] border-2 border-[#1d5a5f] rounded-2xl px-3.5 sm:px-4 py-2 text-xs sm:text-sm text-[#142d2e] placeholder:italic placeholder:text-[#4e8085] focus:outline-none resize-none ${
+                className={`w-full min-w-0 rounded-xl px-3.5 py-2 text-xs sm:text-sm text-[#0F172A] focus:outline-none resize-none transition ${
                   editingField === "bio"
-                    ? "ring-2 ring-[#4e8085] bg-[#daf6f7]"
-                    : "cursor-default"
+                    ? "bg-white border border-[#2563EB] ring-2 ring-[#2563EB]/20"
+                    : "bg-[#F8FAFC] border border-[#E2E8F0] cursor-default"
                 }`}
               />
               <button
                 type="button"
                 onClick={() => handleEditClick("bio")}
                 aria-label="Edit Bio"
-                className="p-2 min-w-[38px] min-h-[38px] flex items-center justify-center active:scale-95 md:hover:opacity-75 transition cursor-pointer shrink-0 touch-manipulation"
+                className="min-h-[36px] px-3 rounded-full border border-[#CBD5E1] bg-white text-xs font-bold text-[#0F172A] active:scale-95 md:hover:bg-[#EFF6FF] transition cursor-pointer shrink-0 touch-manipulation"
               >
-                <img
-                  src="/Edit.svg"
-                  alt="Edit Bio"
-                  className="w-5 h-5 object-contain pointer-events-none"
-                />
+                {editingField === "bio" ? "OK" : "Edit"}
               </button>
             </div>
 
             {/* Daftar Skill */}
             {skills.length > 0 && (
-              <div className="flex flex-col gap-1.5 pt-1">
-                <span className="font-bold text-[#142d2e] text-xs sm:text-sm">
+              <div className="flex flex-col gap-2 pt-1">
+                <span className="font-bold text-[#0F172A] text-xs sm:text-sm">
                   Keahlian Terdaftar
                 </span>
                 <div className="flex flex-wrap gap-2">
                   {skills.map((skill) => (
                     <span
                       key={skill.id_skill}
-                      className="bg-[#eafaf8] border border-[#1d5a5f] text-[#1d5a5f] text-xs font-medium px-3 py-1 rounded-full"
+                      className="bg-[#CCFBF1] border border-[#0D9488]/20 text-[#0F766E] text-xs font-bold px-3 py-1 rounded-full"
                     >
                       {skill.nama_skill} ({skill.kategori})
                     </span>
@@ -535,20 +489,21 @@ export const Profil = (): JSX.Element => {
               <p
                 role="status"
                 aria-live="polite"
-                className={`text-xs font-medium text-center ${
-                  isError ? "text-red-700" : "text-[#1d5a5f]"
+                className={`text-xs font-semibold text-center px-3 py-2 rounded-xl ${
+                  isError
+                    ? "bg-red-50 text-red-700"
+                    : "bg-emerald-50 text-emerald-700"
                 }`}
               >
                 {statusMessage}
               </p>
             )}
 
-            {/* Tombol Simpan & Logout */}
-            <div className="flex flex-col gap-2.5 pt-2">
+            <div className="flex flex-col sm:flex-row gap-2.5 pt-2">
               <button
                 type="submit"
                 disabled={isSaving || isLoadingData}
-                className="w-full min-h-[42px] bg-[#1d5a5f] border-2 border-[#1d5a5f] rounded-full px-4 py-2 font-bold text-[#eafaf8] text-sm active:scale-95 md:hover:bg-[#154549] transition cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                className="flex-1 min-h-[42px] bg-[#2563EB] rounded-full px-4 py-2 font-bold text-white text-sm active:scale-95 md:hover:bg-[#1D4ED8] transition cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed touch-manipulation"
               >
                 {isSaving ? "Menyimpan..." : "Simpan Perubahan"}
               </button>
@@ -556,7 +511,7 @@ export const Profil = (): JSX.Element => {
               <button
                 type="button"
                 onClick={handleLogout}
-                className="w-full min-h-[42px] bg-transparent border-2 border-[#1d5a5f] rounded-full px-4 py-2 font-bold text-[#1d5a5f] text-sm active:scale-95 md:hover:bg-[#1d5a5f]/10 transition cursor-pointer"
+                className="sm:w-36 min-h-[42px] bg-white border border-red-200 rounded-full px-4 py-2 font-bold text-red-600 text-sm active:scale-95 md:hover:bg-red-50 transition cursor-pointer touch-manipulation"
               >
                 Logout
               </button>
@@ -564,21 +519,16 @@ export const Profil = (): JSX.Element => {
           </form>
         </div>
 
-        {/* Bagian 3: Kelola Jadwal Mengajar (FR-04) */}
-        <div className="flex flex-col gap-4 pt-2 border-t-2 border-[#1d5a5f]/20">
-          <h2 className="font-bold text-[#1d5a5f] text-lg underline underline-offset-4 decoration-2">
-            Jadwal Mengajar
-          </h2>
+        {/* Bagian 3: Kelola Jadwal Mengajar */}
+        <div className="bg-white rounded-[24px] border border-[#E2E8F0] shadow-sm p-6 flex flex-col gap-4">
+          <h2 className="font-extrabold text-[#0F172A] text-lg">Jadwal Mengajar</h2>
 
           <form
             onSubmit={handleAddSchedule}
-            className="bg-[#eafaf8] border-2 border-[#1d5a5f] rounded-2xl p-4 flex flex-col gap-3"
+            className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-2xl p-4 flex flex-col gap-3"
           >
             <div className="flex flex-col gap-1">
-              <label
-                htmlFor="schedule-date"
-                className="font-bold text-[#142d2e] text-xs"
-              >
+              <label htmlFor="schedule-date" className="font-bold text-[#0F172A] text-xs">
                 Tanggal
               </label>
               <input
@@ -587,16 +537,13 @@ export const Profil = (): JSX.Element => {
                 value={newDate}
                 onChange={(e) => setNewDate(e.target.value)}
                 required
-                className="w-full bg-white border-2 border-[#1d5a5f] rounded-xl px-3 py-2 text-xs text-[#142d2e]"
+                className="w-full bg-white border border-[#CBD5E1] rounded-xl px-3 py-2 text-xs text-[#0F172A] focus:border-[#2563EB] outline-none"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div className="flex flex-col gap-1">
-                <label
-                  htmlFor="schedule-start"
-                  className="font-bold text-[#142d2e] text-xs"
-                >
+                <label htmlFor="schedule-start" className="font-bold text-[#0F172A] text-xs">
                   Jam Mulai
                 </label>
                 <input
@@ -605,15 +552,12 @@ export const Profil = (): JSX.Element => {
                   value={newStartTime}
                   onChange={(e) => setNewStartTime(e.target.value)}
                   required
-                  className="w-full bg-white border-2 border-[#1d5a5f] rounded-xl px-3 py-2 text-xs text-[#142d2e]"
+                  className="w-full bg-white border border-[#CBD5E1] rounded-xl px-3 py-2 text-xs text-[#0F172A] focus:border-[#2563EB] outline-none"
                 />
               </div>
 
               <div className="flex flex-col gap-1">
-                <label
-                  htmlFor="schedule-end"
-                  className="font-bold text-[#142d2e] text-xs"
-                >
+                <label htmlFor="schedule-end" className="font-bold text-[#0F172A] text-xs">
                   Jam Selesai
                 </label>
                 <input
@@ -622,7 +566,7 @@ export const Profil = (): JSX.Element => {
                   value={newEndTime}
                   onChange={(e) => setNewEndTime(e.target.value)}
                   required
-                  className="w-full bg-white border-2 border-[#1d5a5f] rounded-xl px-3 py-2 text-xs text-[#142d2e]"
+                  className="w-full bg-white border border-[#CBD5E1] rounded-xl px-3 py-2 text-xs text-[#0F172A] focus:border-[#2563EB] outline-none"
                 />
               </div>
             </div>
@@ -631,7 +575,7 @@ export const Profil = (): JSX.Element => {
               <p
                 role="status"
                 className={`text-xs font-semibold ${
-                  isScheduleError ? "text-red-700" : "text-[#1d5a5f]"
+                  isScheduleError ? "text-red-600" : "text-[#0F766E]"
                 }`}
               >
                 {scheduleMessage}
@@ -641,7 +585,7 @@ export const Profil = (): JSX.Element => {
             <button
               type="submit"
               disabled={isAddingSchedule}
-              className="w-full min-h-[38px] bg-[#1d5a5f] rounded-full px-4 py-2 font-bold text-[#eafaf8] text-xs sm:text-sm hover:bg-[#154549] transition cursor-pointer disabled:opacity-60"
+              className="w-full min-h-[40px] bg-[#0D9488] rounded-full px-4 py-2 font-bold text-white text-xs sm:text-sm md:hover:bg-[#0F766E] transition cursor-pointer disabled:opacity-60 touch-manipulation"
             >
               {isAddingSchedule ? "Menyimpan..." : "Tambah Slot Jadwal"}
             </button>
@@ -652,9 +596,9 @@ export const Profil = (): JSX.Element => {
               {schedules.map((sch) => (
                 <div
                   key={sch.id_jadwal}
-                  className="bg-white border-2 border-[#1d5a5f] rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs"
+                  className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl px-4 py-2.5 flex items-center justify-between gap-2 text-xs"
                 >
-                  <div className="text-[#142d2e]">
+                  <div className="text-[#0F172A]">
                     <span className="font-bold">
                       {formatScheduleDate(sch.tanggal)}
                     </span>{" "}
@@ -664,8 +608,8 @@ export const Profil = (): JSX.Element => {
                   <span
                     className={`px-2.5 py-0.5 rounded-full font-bold text-[11px] shrink-0 ${
                       sch.status_tersedia
-                        ? "bg-emerald-100 text-emerald-800"
-                        : "bg-gray-200 text-gray-700"
+                        ? "bg-[#CCFBF1] text-[#0F766E]"
+                        : "bg-[#E2E8F0] text-[#475569]"
                     }`}
                   >
                     {sch.status_tersedia ? "Tersedia" : "Terisi"}
@@ -674,7 +618,7 @@ export const Profil = (): JSX.Element => {
               ))}
             </div>
           ) : (
-            <p className="text-xs text-[#4e8085] italic">
+            <p className="text-xs text-[#64748B] italic">
               Belum ada slot jadwal mengajar. Tambahkan slot di atas agar mentee
               dapat memesan kelas Anda.
             </p>

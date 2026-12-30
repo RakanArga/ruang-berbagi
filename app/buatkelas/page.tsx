@@ -124,13 +124,13 @@ export const BuatKelas = (): JSX.Element => {
   const handlePublish = () => submitSkill("PUBLISHED");
 
   return (
-    <main className="bg-[#f4f9f9] min-h-screen w-full flex flex-col font-sans overflow-x-hidden">
-      {/* Top Teal Header (Responsif & Rapi di Sisi Kanan) */}
+    <main className="bg-[#F8FAFC] min-h-screen w-full flex flex-col font-sans text-[#0F172A] overflow-x-hidden">
+      {/* Top Header */}
       <header
-        className="w-full bg-[#1d5a5f] px-3 sm:px-5 py-3.5 shrink-0"
+        className="sticky top-0 z-40 w-full bg-[#0F172A]/95 backdrop-blur-md border-b border-white/10 px-3 sm:px-6 py-3 shrink-0"
         aria-label="Header Buat Kelas"
       >
-        <div className="max-w-2xl mx-auto flex items-center justify-between gap-2">
+        <div className="max-w-3xl mx-auto flex items-center justify-between gap-2">
           <Link
             href="/dashboard"
             className="flex items-center shrink-0 active:scale-95 transition touch-manipulation"
@@ -139,7 +139,7 @@ export const BuatKelas = (): JSX.Element => {
             <img
               src="/Icon.svg"
               alt="Logo Ruang Berbagi"
-              className="h-9 sm:h-12 w-auto object-contain pointer-events-none"
+              className="h-9 sm:h-10 w-auto object-contain pointer-events-none"
             />
           </Link>
 
@@ -148,20 +148,16 @@ export const BuatKelas = (): JSX.Element => {
               type="button"
               onClick={handleDeleteClass}
               aria-label="Hapus Kelas"
-              className="p-1.5 min-w-[36px] min-h-[36px] flex items-center justify-center active:scale-95 md:hover:opacity-80 transition cursor-pointer shrink-0 touch-manipulation"
+              className="px-3 py-1.5 min-h-[36px] rounded-full border border-red-400/40 text-red-300 text-[11px] sm:text-xs font-bold whitespace-nowrap active:scale-95 md:hover:bg-red-500/20 transition cursor-pointer shrink-0 touch-manipulation"
             >
-              <img
-                src="/Trash2.svg"
-                alt="Hapus Kelas"
-                className="w-5 h-5 sm:w-6 sm:h-6 object-contain pointer-events-none"
-              />
+              Hapus
             </button>
 
             <button
               type="button"
               disabled={isSubmitting}
               onClick={handleSaveDraft}
-              className="px-3 sm:px-4 py-1.5 min-h-[36px] bg-transparent border-2 border-[#eafaf8] rounded-full font-bold text-[#eafaf8] text-[11px] sm:text-sm whitespace-nowrap active:scale-95 md:hover:bg-[#eafaf8]/10 transition cursor-pointer touch-manipulation disabled:opacity-60"
+              className="px-3 sm:px-4 py-1.5 min-h-[36px] bg-[#1E293B] border border-white/15 rounded-full font-bold text-[#E2E8F0] text-[11px] sm:text-xs whitespace-nowrap active:scale-95 md:hover:text-white transition cursor-pointer touch-manipulation disabled:opacity-60"
             >
               Simpan
             </button>
@@ -170,7 +166,7 @@ export const BuatKelas = (): JSX.Element => {
               type="button"
               disabled={isSubmitting}
               onClick={handlePublish}
-              className="px-3 sm:px-4 py-1.5 min-h-[36px] bg-[#eafaf8] border-2 border-[#daf6f7] rounded-full font-bold text-[#1d5a5f] text-[11px] sm:text-sm whitespace-nowrap active:scale-95 md:hover:bg-white transition cursor-pointer touch-manipulation disabled:opacity-60"
+              className="px-3.5 sm:px-4 py-1.5 min-h-[36px] bg-[#2563EB] rounded-full font-bold text-white text-[11px] sm:text-xs whitespace-nowrap active:scale-95 md:hover:bg-[#1D4ED8] transition cursor-pointer touch-manipulation disabled:opacity-60"
             >
               {isSubmitting ? "Menyimpan..." : "Publikasi"}
             </button>
@@ -179,184 +175,177 @@ export const BuatKelas = (): JSX.Element => {
       </header>
 
       {/* Main Content Form */}
-      <section className="flex-1 w-full max-w-md mx-auto px-5 sm:px-6 py-7 flex flex-col gap-5">
-        {/* Banner Peringatan Validasi (Muncul jika ada kolom wajib yang kosong) */}
-        {errorMessage && (
-          <div
-            role="alert"
-            className="bg-red-100 border-2 border-red-600 text-red-800 px-4 py-2.5 rounded-2xl text-xs font-semibold"
-          >
-            {errorMessage}
+      <section className="flex-1 w-full max-w-2xl mx-auto px-4 sm:px-6 py-8">
+        <div className="bg-white rounded-[28px] border border-[#E2E8F0] shadow-sm p-6 sm:p-8 flex flex-col gap-5">
+          <div>
+            <span className="inline-block px-3 py-1 rounded-full bg-[#CCFBF1] text-[#0F766E] text-xs font-bold uppercase mb-2">
+              Buat Kelas Baru
+            </span>
+            <h1 className="text-xl sm:text-2xl font-extrabold text-[#0F172A]">
+              Bagikan Keahlianmu
+            </h1>
           </div>
-        )}
 
-        {/* 1. Judul Kelas (Wajib) */}
-        <div className="flex flex-col gap-1.5">
-          <label
-            htmlFor="class-title"
-            className="font-bold text-[#1d5a5f] text-sm"
-          >
-            Judul Kelas: <span className="text-red-600">*</span>
-          </label>
-          <input
-            id="class-title"
-            type="text"
-            value={title}
-            onChange={(e) => {
-              setTitle(e.target.value);
-              setErrorMessage(null);
-            }}
-            placeholder="Masukkan Judul Kelas..."
-            className="w-full max-w-[280px] bg-[#c2dede] border-2 border-[#1d5a5f] rounded-full px-4 py-2 text-xs sm:text-sm text-[#142d2e] placeholder:italic placeholder:text-[#4e8085] focus:outline-none focus:ring-2 focus:ring-[#4e8085] focus:bg-[#daf6f7]"
-          />
-        </div>
-
-        {/* 3. Kategori */}
-        <div className="flex flex-col gap-1.5 relative">
-          <label className="font-bold text-[#1d5a5f] text-sm">Kategori:</label>
-
-          <div className="relative inline-block w-fit">
-            <button
-              type="button"
-              onClick={() => setIsCategoryOpen((prev) => !prev)}
-              aria-expanded={isCategoryOpen}
-              className="min-h-[38px] bg-[#1d5a5f] border-2 border-[#1d5a5f] rounded-full px-4 py-1.5 font-bold text-[#eafaf8] text-xs sm:text-sm flex items-center gap-2 active:scale-95 md:hover:bg-[#154549] transition cursor-pointer touch-manipulation"
+          {errorMessage && (
+            <div
+              role="alert"
+              className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-xs font-semibold"
             >
-              <span>{isCategoryOpen ? "v" : ">"}</span>
-              <span>{selectedCategory || "Kategori"}</span>
-            </button>
+              {errorMessage}
+            </div>
+          )}
 
-            {isCategoryOpen && (
-              <ul
-                role="listbox"
-                className="absolute left-0 mt-1.5 w-48 bg-[#f4f9f9] border-2 border-[#1d5a5f] rounded-2xl shadow-lg py-1.5 z-20 overflow-hidden"
+          {/* 1. Judul Kelas (Wajib) */}
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="class-title" className="font-bold text-[#0F172A] text-xs sm:text-sm">
+              Judul Kelas <span className="text-red-600">*</span>
+            </label>
+            <input
+              id="class-title"
+              type="text"
+              value={title}
+              onChange={(e) => {
+                setTitle(e.target.value);
+                setErrorMessage(null);
+              }}
+              placeholder="Masukkan Judul Kelas..."
+              className="w-full min-h-[44px] bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl px-4 py-2.5 text-xs sm:text-sm text-[#0F172A] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#2563EB] focus:bg-white"
+            />
+          </div>
+
+          {/* 2. Kategori */}
+          <div className="flex flex-col gap-1.5 relative">
+            <label className="font-bold text-[#0F172A] text-xs sm:text-sm">Kategori</label>
+
+            <div className="relative inline-block w-fit">
+              <button
+                type="button"
+                onClick={() => setIsCategoryOpen((prev) => !prev)}
+                aria-expanded={isCategoryOpen}
+                className="min-h-[40px] bg-[#0F172A] rounded-full px-4 py-1.5 font-bold text-white text-xs sm:text-sm flex items-center gap-2 active:scale-95 md:hover:bg-[#2563EB] transition cursor-pointer touch-manipulation"
               >
-                {CATEGORIES.map((category) => (
-                  <li key={category}>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSelectedCategory(category);
-                        setIsCategoryOpen(false);
-                      }}
-                      className={`w-full text-left px-4 py-2.5 text-xs sm:text-sm transition cursor-pointer touch-manipulation ${
-                        selectedCategory === category
-                          ? "bg-[#1d5a5f] text-[#eafaf8] font-bold"
-                          : "text-[#1d5a5f] active:bg-[#daf6f7] md:hover:bg-[#daf6f7]"
-                      }`}
-                    >
-                      {category}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        </div>
+                <span>{isCategoryOpen ? "▾" : "▸"}</span>
+                <span>{selectedCategory || "Pilih Kategori"}</span>
+              </button>
 
-        {/* 4. Deskripsi */}
-        <div className="flex flex-col gap-1.5">
-          <label
-            htmlFor="class-description"
-            className="font-bold text-[#1d5a5f] text-sm"
-          >
-            Deskripsi:
-          </label>
-          <textarea
-            id="class-description"
-            rows={4}
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            placeholder="Tambahkan Deskripsi..."
-            className="w-full bg-[#c2dede] border-2 border-[#1d5a5f] rounded-[18px] px-4 py-3 text-xs sm:text-sm text-[#142d2e] placeholder:italic placeholder:text-[#4e8085] focus:outline-none focus:ring-2 focus:ring-[#4e8085] focus:bg-[#daf6f7] resize-y"
-          />
-        </div>
-
-        {/* 5. Syarat & Ketentuan (Wajib minimal 1) */}
-        <div className="flex flex-col gap-2">
-          <label className="font-bold text-[#1d5a5f] text-sm">
-            Syarat &amp; Ketentuan <span className="text-red-600">*</span>
-          </label>
-
-          <div className="flex flex-col gap-2.5">
-            {termsList.map((term, index) => (
-              <div key={index} className="flex items-center gap-2">
-                <input
-                  type="text"
-                  value={term}
-                  onChange={(e) => handleTermChange(index, e.target.value)}
-                  placeholder="Masukkan Syarat & Ketentuan..."
-                  aria-label={`Syarat dan ketentuan ke-${index + 1}`}
-                  className="flex-1 min-w-0 bg-[#c2dede] border-2 border-[#1d5a5f] rounded-full px-4 py-2 text-xs sm:text-sm text-[#142d2e] placeholder:italic placeholder:text-[#4e8085] focus:outline-none focus:ring-2 focus:ring-[#4e8085] focus:bg-[#daf6f7]"
-                />
-
-                <button
-                  type="button"
-                  onClick={handleAddTerm}
-                  aria-label="Tambah syarat dan ketentuan"
-                  className="p-1.5 min-w-[36px] min-h-[36px] flex items-center justify-center active:scale-95 md:hover:opacity-75 transition cursor-pointer shrink-0 touch-manipulation"
+              {isCategoryOpen && (
+                <ul
+                  role="listbox"
+                  className="absolute left-0 mt-1.5 w-52 bg-white border border-[#E2E8F0] rounded-2xl shadow-xl py-1.5 z-20 overflow-hidden"
                 >
-                  <img
-                    src="/Plus.svg"
-                    alt="Tambah"
-                    className="w-5 h-5 object-contain pointer-events-none"
-                  />
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => handleRemoveTerm(index)}
-                  aria-label={`Hapus syarat dan ketentuan ke-${index + 1}`}
-                  className="p-1.5 min-w-[36px] min-h-[36px] flex items-center justify-center active:scale-95 md:hover:opacity-75 transition cursor-pointer shrink-0 touch-manipulation"
-                >
-                  <img
-                    src="/Trash.svg"
-                    alt="Hapus"
-                    className="w-5 h-5 object-contain pointer-events-none"
-                  />
-                </button>
-              </div>
-            ))}
+                  {CATEGORIES.map((category) => (
+                    <li key={category}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedCategory(category);
+                          setIsCategoryOpen(false);
+                        }}
+                        className={`w-full text-left px-4 py-2.5 text-xs sm:text-sm transition cursor-pointer touch-manipulation ${
+                          selectedCategory === category
+                            ? "bg-[#EFF6FF] text-[#2563EB] font-bold"
+                            : "text-[#0F172A] active:bg-[#F8FAFC] md:hover:bg-[#F8FAFC]"
+                        }`}
+                      >
+                        {category}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
           </div>
-        </div>
 
-        {/* 6. Metode Pembayaran (Wajib) */}
-        <div className="flex flex-col gap-1.5">
-          <label
-            htmlFor="payment-method"
-            className="font-bold text-[#1d5a5f] text-sm"
-          >
-            Metode Pembayaran <span className="text-red-600">*</span>
+          {/* 3. Deskripsi */}
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="class-description" className="font-bold text-[#0F172A] text-xs sm:text-sm">
+              Deskripsi
+            </label>
+            <textarea
+              id="class-description"
+              rows={4}
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              placeholder="Tambahkan Deskripsi kelas..."
+              className="w-full bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl px-4 py-3 text-xs sm:text-sm text-[#0F172A] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#2563EB] focus:bg-white resize-y"
+            />
+          </div>
+
+          {/* 4. Syarat & Ketentuan (Wajib minimal 1) */}
+          <div className="flex flex-col gap-2">
+            <label className="font-bold text-[#0F172A] text-xs sm:text-sm">
+              Syarat &amp; Ketentuan <span className="text-red-600">*</span>
+            </label>
+
+            <div className="flex flex-col gap-2.5">
+              {termsList.map((term, index) => (
+                <div key={index} className="flex items-center gap-2 min-w-0">
+                  <input
+                    type="text"
+                    value={term}
+                    onChange={(e) => handleTermChange(index, e.target.value)}
+                    placeholder="Masukkan Syarat & Ketentuan..."
+                    aria-label={`Syarat dan ketentuan ke-${index + 1}`}
+                    className="flex-1 min-w-0 min-h-[40px] bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl px-3.5 py-2 text-xs sm:text-sm text-[#0F172A] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#2563EB] focus:bg-white"
+                  />
+
+                  <button
+                    type="button"
+                    onClick={handleAddTerm}
+                    aria-label="Tambah syarat dan ketentuan"
+                    className="w-9 h-9 rounded-full bg-[#CCFBF1] text-[#0F766E] font-bold text-sm flex items-center justify-center active:scale-95 transition cursor-pointer shrink-0 touch-manipulation"
+                  >
+                    +
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => handleRemoveTerm(index)}
+                    aria-label={`Hapus syarat dan ketentuan ke-${index + 1}`}
+                    className="w-9 h-9 rounded-full bg-red-50 text-red-600 font-bold text-xs flex items-center justify-center active:scale-95 transition cursor-pointer shrink-0 touch-manipulation"
+                  >
+                    ✕
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* 5. Metode Pembayaran (Wajib) */}
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="payment-method" className="font-bold text-[#0F172A] text-xs sm:text-sm">
+              Metode Pembayaran / Imbalan <span className="text-red-600">*</span>
+            </label>
+            <input
+              id="payment-method"
+              type="text"
+              value={paymentMethod}
+              onChange={(e) => {
+                setPaymentMethod(e.target.value);
+                setErrorMessage(null);
+              }}
+              placeholder="Contoh: Transfer Rp50.000 atau Tukar Skill"
+              className="w-full min-h-[44px] bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl px-4 py-2.5 text-xs sm:text-sm text-[#0F172A] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#2563EB] focus:bg-white"
+            />
+          </div>
+
+          {/* 6. Checkbox Persetujuan */}
+          <label className="flex items-start gap-3 mt-1 cursor-pointer select-none touch-manipulation">
+            <input
+              type="checkbox"
+              checked={agreed}
+              onChange={(e) => {
+                setAgreed(e.target.checked);
+                setErrorMessage(null);
+              }}
+              className="mt-0.5 w-5 h-5 rounded border-[#CBD5E1] accent-[#2563EB] shrink-0 cursor-pointer"
+            />
+            <span className="text-[#475569] text-xs leading-relaxed">
+              *Dengan mengisi checkbox tersebut, Anda menyetujui Syarat &amp;
+              Ketentuan serta Kebijakan Privasi kami.
+            </span>
           </label>
-          <input
-            id="payment-method"
-            type="text"
-            value={paymentMethod}
-            onChange={(e) => {
-              setPaymentMethod(e.target.value);
-              setErrorMessage(null);
-            }}
-            placeholder="Masukkan Metode Pembayaran..."
-            className="w-full max-w-[280px] bg-[#c2dede] border-2 border-[#1d5a5f] rounded-full px-4 py-2 text-xs sm:text-sm text-[#142d2e] placeholder:italic placeholder:text-[#4e8085] focus:outline-none focus:ring-2 focus:ring-[#4e8085] focus:bg-[#daf6f7]"
-          />
         </div>
-
-        {/* 7. Checkbox Persetujuan */}
-        <label className="flex items-start gap-3 mt-1 cursor-pointer select-none touch-manipulation">
-          <input
-            type="checkbox"
-            checked={agreed}
-            onChange={(e) => {
-              setAgreed(e.target.checked);
-              setErrorMessage(null);
-            }}
-            className="mt-1 w-6 h-6 rounded-md border-2 border-[#1d5a5f] accent-[#1d5a5f] shrink-0 cursor-pointer"
-          />
-          <span className="text-[#142d2e] text-xs leading-snug">
-            *Dengan mengisi checkbox tersebut, Anda menyetujui Syarat &amp;
-            Ketentuan serta Kebijakan Privasi kami.
-          </span>
-        </label>
       </section>
     </main>
   );

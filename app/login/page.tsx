@@ -52,112 +52,122 @@ export const Login = (): JSX.Element => {
   };
 
   return (
-    <main className="bg-[#f4f9f9] min-h-screen w-full flex flex-col justify-between font-sans">
-
-      {/* Bagian Atas: Logo & Badge "Halaman Login" */}
-      <section
-        className="w-full max-w-[412px] mx-auto px-6 pt-12 pb-10 flex flex-col items-center justify-center"
-        aria-labelledby="login-page-title"
-      >
-        {/* Logo */}
-        <a href="/main">
-          <img
-            src="/Logo.svg"
-            alt="Logo Ruang Berbagi"
-            className="w-[250px] h-[150px] object-contain mb-6"
-          />
-        </a>
-
-        {/* Badge Pill "Halaman Login" */}
-        <div className="bg-[#eafaf8] border-2 border-[#1d5a5f] rounded-full px-12 py-2 shadow-sm">
-          <h1
-            id="login-page-title"
-            className="font-bold text-[#1d5a5f] text-base text-center whitespace-nowrap"
+    <main className="min-h-screen w-full bg-[#F8FAFC] text-[#0F172A] flex flex-col justify-between overflow-x-hidden font-sans">
+      {/* Header */}
+      <header className="sticky top-0 z-50 w-full bg-[#0F172A]/95 backdrop-blur-md border-b border-white/10">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-[68px] flex items-center justify-between gap-3">
+          <Link
+            href="/"
+            className="flex items-center gap-2.5 shrink-0 min-h-[40px] touch-manipulation active:scale-95 transition"
+            aria-label="Kembali ke beranda"
           >
-            Halaman Login
-          </h1>
-        </div>
-      </section>
-
-      {/* Bagian Tengah: Form Login Teal Tua */}
-      <section
-        className="w-full bg-[#1d5a5f] py-10 px-6 flex flex-col items-center"
-        aria-label="Formulir masuk"
-      >
-        <form
-          onSubmit={handleSubmit}
-          className="w-full max-w-[300px] flex flex-col"
-        >
-          {/* Input Email */}
-          <label
-            htmlFor="email"
-            className="font-bold text-[#eafaf8] text-base mb-1.5"
-          >
-            Email
-          </label>
-          <input
-            id="email"
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="Masukkan Alamat Email..."
-            required
-            className="w-full bg-[#4e8085] border-2 border-[#eafaf8] rounded-[16px] px-4 py-3 text-sm text-[#eafaf8] placeholder:italic placeholder:text-[#eafaf8]/75 focus:outline-none focus:ring-2 focus:ring-[#eafaf8] mb-4"
-          />
-
-          {/* Input Password */}
-          <label
-            htmlFor="password"
-            className="font-bold text-[#eafaf8] text-base mb-1.5"
-          >
-            Password
-          </label>
-          <input
-            id="password"
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="Masukkan Password..."
-            required
-            className="w-full bg-[#4e8085] border-2 border-[#eafaf8] rounded-[16px] px-4 py-3 text-sm text-[#eafaf8] placeholder:italic placeholder:text-[#eafaf8]/75 focus:outline-none focus:ring-2 focus:ring-[#eafaf8] mb-6"
-          />
-
-          {/* Tombol Login */}
-          <button
-            type="submit"
-            disabled={isLoading}
-            className="w-full bg-[#eafaf8] border-2 border-[#eafaf8] rounded-full py-2.5 font-bold text-[#1d5a5f] text-base hover:bg-white transition cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
-          >
-            {isLoading ? "Memproses..." : "Login"}
-          </button>
-
-          {/* Garis Pembatas Horizontal */}
-          <hr className="w-[90%] mx-auto border-0 h-[2px] bg-[#eafaf8] rounded-full my-5" />
-
-          {/* Tombol Sign Up */}
+            <img
+              src="/Icon.svg"
+              alt="Logo Ruang Berbagi"
+              className="h-9 sm:h-10 w-auto object-contain pointer-events-none"
+            />
+          </Link>
           <Link
             href="/signup"
-            className="w-full bg-transparent border-2 border-[#eafaf8] rounded-full py-2.5 font-bold text-[#eafaf8] text-base text-center hover:bg-[#eafaf8]/10 transition cursor-pointer relative"
+            className="min-h-[38px] px-4 py-1.5 inline-flex items-center justify-center bg-[#2563EB] md:hover:bg-[#1D4ED8] text-white text-sm font-bold rounded-full transition touch-manipulation active:scale-95"
           >
-            Sign Up
+            Daftar Sekarang
           </Link>
+        </div>
+      </header>
+
+      {/* Content */}
+      <div className="relative flex-1 flex items-center justify-center px-4 py-12">
+        <div
+          className="pointer-events-none absolute top-10 right-10 w-64 h-64 rounded-full bg-[#DBEAFE] blur-3xl opacity-60"
+          aria-hidden="true"
+        />
+        <div
+          className="pointer-events-none absolute bottom-10 left-10 w-64 h-64 rounded-full bg-[#CCFBF1] blur-3xl opacity-60"
+          aria-hidden="true"
+        />
+
+        <section className="relative w-full max-w-md bg-white rounded-[28px] border border-[#E2E8F0] shadow-[0_20px_50px_rgba(15,23,42,0.08)] p-6 sm:p-8">
+          <div className="flex flex-col items-center text-center mb-6">
+            <span className="inline-flex items-center px-3.5 py-1 rounded-full bg-[#EFF6FF] border border-[#BFDBFE] text-[#2563EB] text-xs font-bold tracking-wide uppercase mb-3">
+              Halaman Login
+            </span>
+            <h1 className="text-2xl font-extrabold text-[#0F172A] tracking-tight">
+              Selamat Datang Kembali
+            </h1>
+            <p className="mt-1.5 text-sm text-[#475569]">
+              Masuk untuk melanjutkan progres belajarmu.
+            </p>
+          </div>
 
           {statusMessage && (
-            <p
+            <div
               role="status"
               aria-live="polite"
-              className={`mt-4 text-center text-xs font-medium ${
-                isError ? "text-[#ffd6d6]" : "text-[#eafaf8]"
+              className={`mb-4 px-4 py-2.5 rounded-xl border text-xs font-semibold text-center ${
+                isError
+                  ? "bg-red-50 border-red-200 text-red-700"
+                  : "bg-emerald-50 border-emerald-200 text-emerald-700"
               }`}
             >
               {statusMessage}
-            </p>
+            </div>
           )}
-        </form>
-      </section>
 
-      {/* Ruang Terang di Bagian Bawah */}
-      <div className="w-full flex-1 min-h-[80px] bg-[#f4f9f9]" />
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div>
+              <label
+                htmlFor="login-username"
+                className="block text-xs font-bold text-[#0F172A] mb-1.5"
+              >
+                Email
+              </label>
+              <input
+                id="login-username"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="Masukkan email"
+                className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-[#F8FAFC] border border-[#CBD5E1] text-sm text-[#0F172A] placeholder:text-[#94A3B8] focus:bg-white focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 outline-none transition"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="login-password"
+                className="block text-xs font-bold text-[#0F172A] mb-1.5"
+              >
+                Password
+              </label>
+              <input
+                id="login-password"
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Masukkan password"
+                className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-[#F8FAFC] border border-[#CBD5E1] text-sm text-[#0F172A] placeholder:text-[#94A3B8] focus:bg-white focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 outline-none transition"
+              />
+            </div>
+
+            <button
+              type="submit"
+              className="w-full min-h-[46px] mt-2 bg-[#2563EB] md:hover:bg-[#1D4ED8] text-white font-bold text-sm rounded-full shadow-[0_8px_20px_rgba(37,99,235,0.25)] transition touch-manipulation active:scale-95 cursor-pointer"
+            >
+              Masuk Sekarang
+            </button>
+          </form>
+
+          <p className="mt-6 text-center text-xs sm:text-sm text-[#475569]">
+            Belum punya akun?{" "}
+            <Link
+              href="/signup"
+              className="font-bold text-[#2563EB] md:hover:underline"
+            >
+              Sign Up di sini
+            </Link>
+          </p>
+        </section>
+      </div>
     </main>
   );
 };

@@ -81,154 +81,191 @@ export const SignUp = (): JSX.Element => {
   };
 
   return (
-    <main className="bg-[#f4f9f9] min-h-screen w-full flex flex-col justify-between font-sans">
-
-      {/* Bagian Atas: Logo & Badge "Halaman Sign Up" */}
-      <section
-        className="w-full max-w-[412px] mx-auto px-6 pt-12 pb-10 flex flex-col items-center justify-center"
-        aria-labelledby="signup-page-title"
-      >
-        {/* Logo */}
-        <Link href="/main" aria-label="Kembali ke Beranda">
-          <img
-            src="/Logo.svg"
-            alt="Logo Ruang Berbagi"
-            className="w-[250px] h-[150px] object-contain mb-6"
-          />
-        </Link>
-
-        {/* Badge Pill "Halaman Sign Up" */}
-        <div className="bg-[#eafaf8] border-2 border-[#1d5a5f] rounded-full px-12 py-2 shadow-sm">
-          <h1
-            id="signup-page-title"
-            className="font-bold text-[#1d5a5f] text-base text-center whitespace-nowrap"
+    <main className="min-h-screen w-full bg-[#F8FAFC] text-[#0F172A] flex flex-col justify-between overflow-x-hidden font-sans">
+      {/* Header */}
+      <header className="sticky top-0 z-50 w-full bg-[#0F172A]/95 backdrop-blur-md border-b border-white/10">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-[68px] flex items-center justify-between gap-3">
+          <Link
+            href="/main"
+            className="flex items-center gap-2.5 shrink-0 min-h-[40px] touch-manipulation active:scale-95 transition"
+            aria-label="Kembali ke Beranda"
           >
-            Halaman Sign Up
-          </h1>
+            <img
+              src="/Icon.svg"
+              alt="Logo Ruang Berbagi"
+              className="h-9 sm:h-10 w-auto object-contain pointer-events-none"
+            />
+          </Link>
+          <Link
+            href="/login"
+            className="min-h-[38px] px-4 py-1.5 inline-flex items-center justify-center border border-white/20 text-[#E2E8F0] md:hover:text-white md:hover:bg-white/10 text-sm font-semibold rounded-full transition touch-manipulation active:scale-95"
+          >
+            Log In
+          </Link>
         </div>
-      </section>
+      </header>
 
-      {/* Bagian Tengah: Form Sign Up Teal Tua */}
-      <section
-        className="w-full bg-[#1d5a5f] py-10 px-6 flex flex-col items-center"
-        aria-label="Formulir pendaftaran"
-      >
-        <form
-          onSubmit={handleSubmit}
-          className="w-full max-w-[300px] flex flex-col"
+      {/* Content */}
+      <div className="relative flex-1 flex items-center justify-center px-4 py-10 sm:py-12">
+        <div
+          className="pointer-events-none absolute top-10 left-10 w-64 h-64 rounded-full bg-[#CCFBF1] blur-3xl opacity-60"
+          aria-hidden="true"
+        />
+        <div
+          className="pointer-events-none absolute bottom-10 right-10 w-64 h-64 rounded-full bg-[#DBEAFE] blur-3xl opacity-60"
+          aria-hidden="true"
+        />
+
+        <section
+          className="relative w-full max-w-md bg-white rounded-[28px] border border-[#E2E8F0] shadow-[0_20px_50px_rgba(15,23,42,0.08)] p-6 sm:p-8"
+          aria-labelledby="signup-page-title"
         >
-          {/* Input Email */}
-          <label
-            htmlFor="email"
-            className="font-bold text-[#eafaf8] text-base mb-1.5"
-          >
-            Email
-          </label>
-          <input
-            id="email"
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="Masukkan Alamat Email..."
-            required
-            className="w-full bg-[#4e8085] border-2 border-[#eafaf8] rounded-[16px] px-4 py-3 text-sm text-[#eafaf8] placeholder:italic placeholder:text-[#eafaf8]/75 focus:outline-none focus:ring-2 focus:ring-[#eafaf8] mb-4"
-          />
-
-          {/* Input Nama Lengkap */}
-          <label
-            htmlFor="nama"
-            className="font-bold text-[#eafaf8] text-base mb-1.5"
-          >
-            Nama Lengkap
-          </label>
-          <input
-            id="nama"
-            type="text"
-            value={nama}
-            onChange={(e) => setNama(e.target.value)}
-            placeholder="Masukkan Nama Lengkap..."
-            required
-            className="w-full bg-[#4e8085] border-2 border-[#eafaf8] rounded-[16px] px-4 py-3 text-sm text-[#eafaf8] placeholder:italic placeholder:text-[#eafaf8]/75 focus:outline-none focus:ring-2 focus:ring-[#eafaf8] mb-4"
-          />
-
-          {/* Input Umur */}
-          <label
-            htmlFor="umur"
-            className="font-bold text-[#eafaf8] text-base mb-1.5"
-          >
-            Umur
-          </label>
-          <input
-            id="umur"
-            type="number"
-            min={1}
-            step={1}
-            value={umur}
-            onChange={(e) => setUmur(e.target.value)}
-            placeholder="Minimal 17 tahun..."
-            required
-            className="w-full bg-[#4e8085] border-2 border-[#eafaf8] rounded-[16px] px-4 py-3 text-sm text-[#eafaf8] placeholder:italic placeholder:text-[#eafaf8]/75 focus:outline-none focus:ring-2 focus:ring-[#eafaf8] mb-4"
-          />
-
-          {/* Input Password */}
-          <label
-            htmlFor="password"
-            className="font-bold text-[#eafaf8] text-base mb-1.5"
-          >
-            Password
-          </label>
-          <input
-            id="password"
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="Masukkan Password..."
-            required
-            className="w-full bg-[#4e8085] border-2 border-[#eafaf8] rounded-[16px] px-4 py-3 text-sm text-[#eafaf8] placeholder:italic placeholder:text-[#eafaf8]/75 focus:outline-none focus:ring-2 focus:ring-[#eafaf8] mb-4"
-          />
-
-          {/* Input Konfirmasi Password */}
-          <label
-            htmlFor="confirm-password"
-            className="font-bold text-[#eafaf8] text-base mb-1.5"
-          >
-            Konfirmasi Password
-          </label>
-          <input
-            id="confirm-password"
-            type="password"
-            value={confirmPassword}
-            onChange={(e) => setConfirmPassword(e.target.value)}
-            placeholder="Masukkan Password Ulang..."
-            required
-            className="w-full bg-[#4e8085] border-2 border-[#eafaf8] rounded-[16px] px-4 py-3 text-sm text-[#eafaf8] placeholder:italic placeholder:text-[#eafaf8]/75 focus:outline-none focus:ring-2 focus:ring-[#eafaf8] mb-7"
-          />
-
-          {/* Tombol Sign Up */}
-          <button
-            type="submit"
-            disabled={isLoading}
-            className="w-full bg-[#eafaf8] border-2 border-[#eafaf8] rounded-full py-2.5 font-bold text-[#1d5a5f] text-base hover:bg-white transition cursor-pointer relative disabled:opacity-60 disabled:cursor-not-allowed"
-          >
-            {isLoading ? "Mendaftarkan..." : "Sign Up"}
-          </button>
+          <div className="flex flex-col items-center text-center mb-6">
+            <span className="inline-flex items-center px-3.5 py-1 rounded-full bg-[#CCFBF1] border border-[#0D9488]/20 text-[#0F766E] text-xs font-bold tracking-wide uppercase mb-3">
+              Halaman Sign Up
+            </span>
+            <h1
+              id="signup-page-title"
+              className="text-2xl font-extrabold text-[#0F172A] tracking-tight"
+            >
+              Buat Akun Baru
+            </h1>
+            <p className="mt-1.5 text-sm text-[#475569]">
+              Mulai dari penasaran, jadi keahlian bersama Ruang Berbagi.
+            </p>
+          </div>
 
           {statusMessage && (
-            <p
+            <div
               role="status"
               aria-live="polite"
-              className={`mt-4 text-center text-xs font-medium ${
-                isError ? "text-[#ffd6d6]" : "text-[#eafaf8]"
+              className={`mb-4 px-4 py-2.5 rounded-xl border text-xs font-semibold text-center ${
+                isError
+                  ? "bg-red-50 border-red-200 text-red-700"
+                  : "bg-emerald-50 border-emerald-200 text-emerald-700"
               }`}
             >
               {statusMessage}
-            </p>
+            </div>
           )}
-        </form>
-      </section>
 
-      {/* Ruang Terang di Bagian Bawah */}
-      <div className="w-full flex-1 min-h-[60px] bg-[#f4f9f9]" />
+          <form
+            onSubmit={handleSubmit}
+            className="space-y-4"
+            aria-label="Formulir pendaftaran"
+          >
+            <div>
+              <label
+                htmlFor="email"
+                className="block text-xs font-bold text-[#0F172A] mb-1.5"
+              >
+                Email
+              </label>
+              <input
+                id="email"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="Masukkan Alamat Email..."
+                required
+                className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-[#F8FAFC] border border-[#CBD5E1] text-sm text-[#0F172A] placeholder:text-[#94A3B8] focus:bg-white focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 outline-none transition"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="nama"
+                className="block text-xs font-bold text-[#0F172A] mb-1.5"
+              >
+                Nama Lengkap
+              </label>
+              <input
+                id="nama"
+                type="text"
+                value={nama}
+                onChange={(e) => setNama(e.target.value)}
+                placeholder="Masukkan Nama Lengkap..."
+                required
+                className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-[#F8FAFC] border border-[#CBD5E1] text-sm text-[#0F172A] placeholder:text-[#94A3B8] focus:bg-white focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 outline-none transition"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="umur"
+                className="block text-xs font-bold text-[#0F172A] mb-1.5"
+              >
+                Umur
+              </label>
+              <input
+                id="umur"
+                type="number"
+                min={1}
+                step={1}
+                value={umur}
+                onChange={(e) => setUmur(e.target.value)}
+                placeholder="Minimal 17 tahun..."
+                required
+                className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-[#F8FAFC] border border-[#CBD5E1] text-sm text-[#0F172A] placeholder:text-[#94A3B8] focus:bg-white focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 outline-none transition"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="password"
+                className="block text-xs font-bold text-[#0F172A] mb-1.5"
+              >
+                Password
+              </label>
+              <input
+                id="password"
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Minimal 8 karakter..."
+                required
+                className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-[#F8FAFC] border border-[#CBD5E1] text-sm text-[#0F172A] placeholder:text-[#94A3B8] focus:bg-white focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 outline-none transition"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="confirm-password"
+                className="block text-xs font-bold text-[#0F172A] mb-1.5"
+              >
+                Konfirmasi Password
+              </label>
+              <input
+                id="confirm-password"
+                type="password"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                placeholder="Masukkan Password Ulang..."
+                required
+                className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-[#F8FAFC] border border-[#CBD5E1] text-sm text-[#0F172A] placeholder:text-[#94A3B8] focus:bg-white focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 outline-none transition"
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={isLoading}
+              className="w-full min-h-[46px] mt-2 bg-[#2563EB] md:hover:bg-[#1D4ED8] text-white font-bold text-sm rounded-full shadow-[0_8px_20px_rgba(37,99,235,0.25)] transition touch-manipulation active:scale-95 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+            >
+              {isLoading ? "Mendaftarkan..." : "Sign Up"}
+            </button>
+          </form>
+
+          <p className="mt-6 text-center text-xs sm:text-sm text-[#475569]">
+            Sudah punya akun?{" "}
+            <Link
+              href="/login"
+              className="font-bold text-[#2563EB] md:hover:underline"
+            >
+              Masuk di sini
+            </Link>
+          </p>
+        </section>
+      </div>
     </main>
   );
 };
